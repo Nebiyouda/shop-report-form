@@ -1,389 +1,569 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>ENG360 - Aviation Engineering Dashboard</title>
-  <script src="https://cdn.tailwindcss.com"></script>
-  <script>
-    tailwind.config = {
-      darkMode: "class",
-      theme: {
-        extend: {
-          colors: {
-            aviation: "#29496d",
-            reportGreen: "#a9c9ac",
-            reportBorder: "#6b9f72",
-            paper: "#f4f4f1",
-            sidebar: "#0f172a",
-            sidebarHover: "#1e293b"
-          }
-        }
-      }
-    };
-  </script>
-  <style>
-    @font-face {
-      font-family: "Emirates";
-      src: local("Emirates"), local("Emirates Regular"), local("Emirates Medium"), local("Emirates Bold");
-      font-weight: 400 900;
-      font-style: normal;
-      font-display: swap;
-    }
-    * { box-sizing: border-box; font-family: "Emirates", "Emirates Regular", Arial, sans-serif; }
-    body { font-family: "Emirates", Arial, sans-serif; }
-    .logo-mark {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      min-width: 48px;
-      border: 2px solid var(--green);
-      background: white;
-      color: var(--blue);
-      padding: 8px 12px;
-      font: 900 20px/1 var(--ui-font);
-      letter-spacing: .04em;
-    }
-    :root {
-      --blue: #29496d;
-      --green: #a9c9ac;
-      --green-dark: #6b9f72;
-      --paper: #f4f4f1;
-      --ink: #080808;
-      --ui-bg: #eef2f4;
-    }
-    .app-card {
-      transition: transform .15s ease, box-shadow .15s ease;
-    }
-    .app-card:hover {
-      transform: translateY(-2px);
-      box-shadow: 0 10px 25px rgba(0,0,0,.15);
-    }
-    .sidebar-link {
-      transition: background .15s ease, border-color .15s ease;
-    }
-    .sidebar-link:hover, .sidebar-link.active {
-      background: #1e293b;
-      border-left: 3px solid var(--green);
-    }
-    .sidebar {
-      width: 16rem;
-      transition: width .2s ease;
-    }
-    .sidebar-collapsed .sidebar {
-      width: 4.75rem;
-    }
-    .sidebar-label,
-    .sidebar-user-details,
-    .sidebar-section-label {
-      transition: opacity .15s ease;
-    }
-    .sidebar-collapsed .sidebar-label,
-    .sidebar-collapsed .sidebar-user-details,
-    .sidebar-collapsed .sidebar-section-label {
-      display: none;
-    }
-    .sidebar-collapsed .sidebar-link {
-      justify-content: center;
-      padding-left: .5rem;
-      padding-right: .5rem;
-    }
-    .sidebar-collapsed .sidebar-user {
-      justify-content: center;
-    }
-    iframe.app-frame {
-      width: 100%;
-      height: calc(100vh - 80px);
-      border: none;
-      background: #f8fafc;
-    }
-    @media print {
-      .no-print { display: none !important; }
-    }
-    @media (max-width: 768px) {
-      #appShell { flex-direction: column; }
-      .sidebar,
-      .sidebar-collapsed .sidebar {
-        width: 100%;
-        flex: 0 0 auto;
-        min-height: auto;
-      }
-      .sidebar-collapsed .sidebar {
-        height: 4.75rem;
-        overflow: hidden;
-      }
-      .sidebar nav { max-height: 9rem; overflow-y: auto; }
-      .sidebar-collapsed .sidebar nav { display: none; }
-      .sidebar-collapsed .sidebar > div:last-child { display: none; }
-      main { min-height: calc(100vh - 4.75rem); }
-      main > header { padding-left: 1rem; padding-right: 1rem; }
-      #contentArea { min-height: calc(100vh - 8.5rem); overflow: auto; }
-      #dashboard { position: relative; min-height: 100%; padding: 1rem; }
-      #appGrid { grid-template-columns: 1fr; }
-      iframe.app-frame { height: calc(100vh - 8.5rem); min-height: 620px; }
-    }
-  </style>
+<meta charset="utf-8">
+<title>ENG360 cylinder workshop</title>
+<meta name="claude:search" content="ENG360 is a working ERP-style tool for an oxygen cylinder workshop. It opens on a staff sign-in page with an airliner drawing, then an overview with modules, a due chart, open findings and activity. A cylinder register, a release comment writer with date checks, A4 shop reports with photos and PDF, and comment templates sit in a navy side menu. A top bar has search, alerts and an account menu, and a navy footer has links and record counts. Navy, sky blue and white. Also called a maintenance dashboard or comment generator.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,500;0,600;1,400&display=swap">
+<style>
+/* Design tokens. Navy = actions and structure. Sky blue = brand surface. Red, amber and green text = status only. */
+:root{color-scheme:light dark;
+--bg:light-dark(#fff,#071530);--soft:light-dark(#eef5fa,#12264a);--ink:light-dark(#0b1d3a,#eaf2f9);--dim:light-dark(#4d607c,#a9bbd3);--line:light-dark(#d3dee8,#28406a);
+--act:light-dark(#00205b,#a6d5f2);--on:light-dark(#fff,#00153d);--navy:light-dark(#00205b,#001845);--brand:#b5dbf1;--edge:#4f97c6;
+--ok:light-dark(#276338,#9fd6a8);--okb:light-dark(#dff0e1,#1c3a28);--warn:light-dark(#7d4a00,#f1c27a);--warnb:light-dark(#fdeccd,#40300f);--stop:light-dark(#a8241c,#ffa79e);--stopb:light-dark(#fce3e0,#48201d);
+--r:8px}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.5 "Inter","Segoe UI",Arial,sans-serif;font-variant-numeric:tabular-nums;overflow-x:clip}
+h1,h2,h3,p,ul,pre{margin:0}h1{font-size:clamp(26px,3.4vw,34px);line-height:1.15;font-weight:600;letter-spacing:-.01em;text-wrap:balance}h2{font-size:20px;line-height:1.25;font-weight:600}h3{font-size:16px;font-weight:600}b{font-weight:600}
+button,input,select,textarea,pre{font:inherit;color:inherit}
+input,select,textarea,.rich{width:100%;min-height:44px;padding:9px 12px;border:1px solid var(--line);border-radius:var(--r);background:var(--bg)}
+input::placeholder{color:var(--dim)}
+input[type=checkbox]{width:20px;height:20px;min-height:0;accent-color:var(--act);flex:none;margin:2px 0 0}
+label{display:grid;gap:6px;font-size:14px;font-weight:500}label>input,label>select,label>textarea{font-size:16px;font-weight:400}
+.tick{display:flex;gap:10px;align-items:flex-start;font-size:16px;font-weight:400}
+.b{position:relative;min-height:44px;padding:9px 16px;border-radius:var(--r);border:1px solid var(--line);background:var(--bg);font-size:15px;font-weight:500;line-height:1.3;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px}
+.b:hover{border-color:var(--act)}.b.p{background:var(--act);border-color:var(--act);color:var(--on)}.b.p:hover{opacity:.9}.b.x{color:var(--stop)}.b.i{width:44px;padding:0}.b:disabled{opacity:.45;cursor:not-allowed}
+svg.ic{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round;flex:none}
+:focus-visible{outline:3px solid var(--edge);outline-offset:2px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.dim{color:var(--dim)}.sm{font-size:14px}.stop{color:var(--stop)}.warn{color:var(--warn)}.ok{color:var(--ok)}
+.fi{position:absolute!important;opacity:0;width:1px!important;height:1px;min-height:0!important;padding:0!important}[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
 </head>
-<body class="min-h-screen bg-slate-100 text-slate-950">
-  <div id="authOverlay" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/60">
-    <form id="authForm" class="w-full max-w-sm rounded-lg border border-white/20 bg-white p-6 shadow-2xl">
-      <div class="mb-6 text-center">
-        <div class="logo-mark text-2xl">ENG360</div>
-        <p class="mt-2 text-sm font-semibold text-slate-600">Aviation Engineering Suite</p>
-      </div>
-      <div class="space-y-4">
-        <label class="block space-y-1">
-          <span class="text-xs font-bold uppercase tracking-wide text-slate-500">Email</span>
-          <input id="authEmail" type="email" class="w-full rounded-md border border-slate-300 px-3 py-2 text-sm font-semibold outline-none focus:border-aviation focus:ring-2 focus:ring-aviation/20" required />
-        </label>
-        <label class="block space-y-1">
-          <span class="text-xs font-bold uppercase tracking-wide text-slate-500">Password</span>
-          <input id="authPassword" type="password" class="w-full rounded-md border border-slate-300 px-3 py-2 text-sm font-semibold outline-none focus:border-aviation focus:ring-2 focus:ring-aviation/20" required />
-        </label>
-        <p id="authError" class="hidden text-sm font-bold text-red-700">Invalid credentials.</p>
-        <button type="submit" class="w-full rounded-md bg-aviation py-2.5 text-sm font-bold text-white hover:bg-aviation/90">Sign In</button>
-      </div>
-    </form>
-  </div>
+<body>
+<style>
+.app{display:grid;grid-template-columns:216px minmax(0,1fr);min-height:100vh}
+aside{background:var(--navy);color:#fff;padding:22px 12px;position:sticky;top:0;height:100vh;display:flex;flex-direction:column;gap:26px}
+.logo{border:2px solid var(--brand);background:#fff;color:#00205b;padding:5px 12px;font-size:19px;font-weight:600;line-height:1.25;letter-spacing:.04em;align-self:flex-start;margin-left:8px}
+nav{display:grid;gap:4px}
+nav button{display:flex;align-items:center;gap:12px;min-height:44px;padding:8px 12px;border:0;border-radius:var(--r);background:none;color:#dbe6ea;font-size:15px;font-weight:500;text-align:left;cursor:pointer}
+nav button:hover{background:#ffffff14}nav [aria-current]{background:var(--brand);color:#0b1d3a}nav [aria-current]:hover{background:var(--brand)}
+aside p{margin-top:auto;padding:0 12px;font-size:13px;color:#c4d3da}
+.page{padding:32px clamp(16px,3.4vw,48px) 72px;max-width:1240px;width:100%}
+#head:empty{display:none!important}#head{display:flex;flex-wrap:wrap;gap:16px 24px;align-items:flex-start;justify-content:space-between;margin-bottom:24px}#head>div:first-child{flex:1 1 320px}#head p{margin-top:6px;color:var(--dim);max-width:64ch}
+#toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#0b1d3a;color:#fff;border:1px solid var(--edge);padding:11px 18px;border-radius:var(--r);z-index:9;width:max-content;max-width:92vw;display:flex;gap:14px;align-items:center;font-size:15px}
+#toast button{background:none;border:0;color:var(--brand);font-weight:600;min-height:32px;cursor:pointer}
+@media(max-width:820px){.app{display:block}aside{position:static;height:auto;padding:12px 16px}.logo{margin:0;font-size:17px;padding:3px 10px}aside p{display:none}
+nav{position:fixed;inset:auto 0 0;z-index:5;grid-template-columns:repeat(4,minmax(0,1fr));gap:2px;background:var(--navy);padding:6px 6px calc(6px + env(safe-area-inset-bottom,0px))}
+nav button{flex-direction:column;gap:2px;padding:6px 2px;font-size:13px;min-height:52px;justify-content:center}.page{padding-top:24px;padding-bottom:110px}#toast{bottom:84px}}
+</style>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<linearGradient id="gs" x2="0" y2="1"><stop stop-color="#00205b"/><stop offset=".45" stop-color="#1f5fa8"/><stop offset=".75" stop-color="#8cc4e8"/><stop offset="1" stop-color="#e6f3fa"/></linearGradient>
+<linearGradient id="gf" x2="0" y2="1"><stop stop-color="#fff"/><stop offset=".55" stop-color="#eef5fa"/><stop offset="1" stop-color="#9db9d1"/></linearGradient>
+<linearGradient id="gt" x2="1" y2="1"><stop stop-color="#0a4a9c"/><stop offset="1" stop-color="#00205b"/></linearGradient>
+<linearGradient id="gw" x2="1" y2="1"><stop stop-color="#dfeaf2"/><stop offset="1" stop-color="#7f9fbc"/></linearGradient>
+<linearGradient id="gc" x2="0" y2="1"><stop stop-color="#fff" stop-opacity=".75"/><stop offset=".9" stop-color="#fff" stop-opacity="0"/></linearGradient>
+<g id="plane"><path d="M470 240 560 240 716 128 690 126Z" fill="#a9c3d8"/><path d="M905 242C950 190 990 110 1028 66L1104 66C1096 130 1090 200 1078 256Z" fill="url(#gt)"/><path d="M968 160C1010 150 1060 128 1100 100L1097 128C1060 160 1000 180 944 196Z" fill="#5fb2e0"/>
+<path d="M58 302C86 262 160 240 244 238L900 238C985 238 1065 248 1134 260 1140 262 1140 270 1132 273 1040 306 960 348 860 353L240 355C150 353 78 338 58 302Z" fill="url(#gf)"/><path d="M70 318C100 340 170 353 240 355L860 353C930 349 985 328 1040 306 960 326 900 330 820 331L240 331C170 331 110 327 70 318Z" fill="#7d9dba" opacity=".55"/>
+<path d="M108 272 156 253 184 251 180 271 114 281Z" fill="#0c2347"/><path d="M144 258 142 276M165 252 163 273" stroke="#dfeaf2" stroke-width="3"/>
+<path d="M262 284H880" stroke="#123a6e" stroke-width="12" stroke-dasharray="8 13" fill="none"/><path d="M214 262h22v58h-22zM898 262h22v52h-22z" fill="none" stroke="#8aa8c2" stroke-width="2.5"/>
+<path d="M950 270 1166 306 1196 304 1064 258Z" fill="url(#gw)"/>
+<path d="M448 380C448 350 470 344 500 345L590 354C606 360 606 402 590 407L500 416C468 416 448 410 448 380Z" fill="url(#gf)"/><path d="M448 390C452 412 474 416 500 416L590 407C598 404 602 394 602 384 560 396 500 400 448 390Z" fill="#6f91b0" opacity=".6"/><ellipse cx="458" cy="380" rx="11" ry="31" fill="#0c2347"/><path d="M478 347C470 366 470 396 478 415" stroke="#00205b" stroke-width="8" fill="none"/>
+<path d="M420 326 650 324 872 482 826 488Z" fill="url(#gw)"/><path d="M420 326 826 488 833 487 440 326Z" fill="#fff"/><path d="M826 488 872 482 912 418 894 416Z" fill="url(#gt)"/></g>
+<g id="c1"><path d="M0 70C60 30 120 40 160 62 200 10 300 0 350 50 400 30 470 40 500 74 560 50 640 60 680 92L680 130 0 130Z"/></g></defs></svg>
+<style>
+body.lg .app{display:none}#login{display:none}body.lg #login{display:grid;grid-template-columns:minmax(0,3fr) minmax(400px,2fr);min-height:100vh}
+#login .art{position:relative;background:#1f5fa8;overflow:hidden}#login .art svg{position:absolute;inset:0;width:100%;height:100%}
+#login form{padding:clamp(24px,5vw,64px);display:grid;gap:18px;align-content:center;max-width:520px;width:100%;margin:auto}
+#login h1{font-size:clamp(30px,4vw,42px)}#login .logo{justify-self:start;margin:0 0 10px}#login .b{min-height:50px;font-size:16px}
+@media(max-width:860px){body.lg #login{grid-template-columns:minmax(0,1fr);grid-template-rows:240px auto}#login form{align-content:start;padding:26px 16px 40px;margin:0 auto}}
+</style>
+<section id="login"><div class="art"><svg viewBox="0 0 1200 900" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Airliner in flight above the clouds"><rect width="1200" height="900" fill="url(#gs)"/><circle cx="930" cy="560" r="190" fill="#fff" opacity=".1"/><circle cx="930" cy="560" r="110" fill="#fff" opacity=".16"/><g fill="url(#gc)"><use href="#c1" transform="translate(620 520) scale(1.1)"/><use href="#c1" transform="translate(-160 590) scale(1.1)"/></g><use href="#plane" transform="translate(150 262) rotate(4) scale(.78)"/><use href="#c1" fill="url(#gc)" transform="translate(330 690) scale(1.5)"/><g fill="#fff"><use href="#c1" opacity=".85" transform="translate(-240 760) scale(1.5)"/><use href="#c1" transform="translate(560 800) scale(1.3)"/></g></svg></div>
+<form id="lform"></form></section>
+<div class="app"><header class="top"><button class="brand" data-a="go" data-k="overview" aria-label="ENG360, go to overview"><span class="logo">ENG360</span><small>Cylinder<br>workshop</small></button>
+<form id="gform" role="search"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14ZM20 20l-4-4"/></svg><input id="gq" type="search" placeholder="Search cylinders and reports" aria-label="Search cylinders and reports" autocomplete="off"><div class="drop" id="sr" hidden></div></form>
+<div class="tools"><button class="b p wide" data-a="pop" data-k="new" aria-expanded="false"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>New</button><button class="tb only" data-a="find" aria-label="Search"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14ZM20 20l-4-4"/></svg></button><button class="tb" id="bell" data-a="pop" data-k="bell" aria-expanded="false" aria-label="Alerts"></button><button class="who" id="who" data-a="pop" data-k="me" aria-expanded="false"></button><div class="drop" id="pop" hidden></div></div></header>
+<aside><nav id="nav" aria-label="Sections"></nav></aside><main class="page"><div id="head"><div><h1>Cylinders</h1><p>Loading your register.</p></div></div><div id="main"></div></main><footer id="foot"></footer></div>
+<style>
+.card{border:1px solid var(--line);border-radius:12px;padding:20px}.stack{display:grid;gap:16px;align-content:start}.stack.t8{gap:8px}
+.sum{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-bottom:16px}
+.sum button{border:1px solid var(--line);border-radius:12px;background:var(--bg);padding:12px 16px;text-align:left;cursor:pointer;font-size:14px;color:var(--dim)}
+.sum b{display:block;font-size:28px;line-height:1.15;color:var(--ink)}.sum button:hover{border-color:var(--act)}.sum [aria-pressed=true]{background:var(--soft);border-color:var(--act);box-shadow:inset 0 0 0 1px var(--act);color:var(--ink)}
+.find{position:relative}.find svg{position:absolute;left:13px;top:12px;color:var(--dim)}.find input{padding-left:42px}
+.chip{display:inline-flex;align-items:center;gap:7px;border-radius:99px;padding:3px 11px 3px 9px;font-size:14px;font-weight:500;line-height:1.4;justify-self:start;white-space:nowrap}.chip::before{content:"";width:8px;height:8px;border-radius:50%;background:currentColor}
+.chip.ok{background:var(--okb)}.chip.warn{background:var(--warnb)}.chip.stop{background:var(--stopb)}
+.cyl{display:grid;grid-template-columns:150px minmax(0,1fr) 210px auto;gap:12px 28px;align-items:center;padding:18px 0;border-bottom:1px solid var(--line)}
+.cyl .id b{display:block;font-size:17px;line-height:1.3;overflow-wrap:anywhere}.cyl .st8{display:grid;gap:5px;font-size:14px;line-height:1.4}.cyl .do{display:flex;gap:8px}
+.tank{position:relative;height:36px;margin-right:22px;border-radius:16px 20px 20px 16px;background:linear-gradient(#e3f2fb,#b5dbf1 50%,#86bcdc)}
+.tank::after{content:"";position:absolute;right:-20px;top:10px;width:20px;height:16px;border-radius:0 5px 5px 0;background:linear-gradient(#8fa3b5,#52677d 55%,#36495c)}
+.tank span{box-shadow:inset 0 0 0 1px #4f97c6;position:absolute;inset:0;border-radius:inherit;overflow:hidden}.tank i{position:absolute;inset:0 auto 0 0;background:linear-gradient(#1b4c96,#00205b 50%,#001440)}.tank u{position:absolute;inset-block:0;width:4px;margin-left:-2px;background:#fff;box-shadow:0 0 0 1px #0b1d3a}
+.ends{display:flex;justify-content:space-between;font-size:13px;color:var(--dim);margin:5px 22px 0 0;gap:8px}
+@media(max-width:1060px){.cyl{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.cyl .t{grid-column:1/-1}.cyl .do{justify-content:flex-end}.cyl .st8{order:1}.cyl .do{order:2}}
+@media(max-width:600px){.sum{grid-template-columns:repeat(2,minmax(0,1fr))}.cyl{grid-template-columns:minmax(0,1fr)}.cyl .do{justify-content:stretch}.cyl .do .b:first-child{flex:1}.card{padding:16px}}
+.two{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:24px;align-items:start}.g2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 12px}.full{grid-column:1/-1}
+@media(max-width:960px){.two{grid-template-columns:minmax(0,1fr)}}@media(max-width:420px){.g2{grid-template-columns:minmax(0,1fr)}}
+.dates{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:14px 12px;background:var(--soft);padding:16px 20px;border-radius:12px}.dates div{grid-column:span 2}.dates div:nth-child(n+4){grid-column:span 3}.dates b{display:block;font-size:20px;line-height:1.3}.dates span{font-size:14px;color:var(--dim)}
+.why{padding:0;list-style:none;display:grid;gap:8px}.why li{display:flex;gap:10px;border-radius:var(--r);padding:10px 14px;background:var(--stopb);color:var(--stop);font-weight:500;font-size:15px}.why .w1{background:var(--warnb);color:var(--warn)}.why .o1{background:var(--okb);color:var(--ok)}.why svg{margin-top:1px}
+.out{white-space:pre-wrap;overflow-wrap:anywhere;font-size:15px;line-height:1.65;border:1px solid var(--line);border-radius:12px;padding:20px;background:var(--bg)}.out mark{background:var(--stopb);color:var(--stop);font-weight:600;padding:0 4px;border-radius:4px}
+.rich{min-height:140px}.rich ul,.rich ol{margin:0;padding-left:22px}
+.pn{display:grid;gap:4px}.pn button{min-height:44px;border:1px solid transparent;border-radius:var(--r);background:none;text-align:left;padding:8px 12px;cursor:pointer;overflow-wrap:anywhere}.pn button:hover{background:var(--soft)}.pn [aria-pressed=true]{background:var(--soft);border-color:var(--act);font-weight:600}
+@media(min-width:601px) and (max-width:960px){.pn{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.ph{display:grid;gap:10px;border:1px solid var(--line);border-radius:var(--r);padding:12px;align-content:start}.ph>b{font-size:14px;font-weight:500}.ph .row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.ph .row .b{width:100%}.ph .row label{grid-column:1/-1}.ph img{width:100%;height:140px;object-fit:contain;background:var(--soft);border-radius:4px}.ph .no{height:90px;border-radius:4px;background:var(--soft);display:grid;place-items:center;color:var(--dim)}
+.sheet{container-type:inline-size;border:1px solid var(--line);border-radius:4px;overflow:hidden}.sheet>div{background:#fff;color:#0b1d3a;padding:3.7cqw;font-size:2.2cqw;line-height:1.3}
+.sh{display:grid;grid-template-columns:1.86fr 1fr}.sh h3{background:#00205b;color:#fff;font-size:4.6cqw;line-height:1.15;padding:3.6cqw 3cqw}.sh div{border:.2cqw solid #4f97c6;padding:1.4cqw;font-size:1.75cqw}.sh ol{margin:.5cqw 0 0;padding-left:2.4cqw}
+.st{background:#b5dbf1;border:.2cqw solid #4f97c6;text-align:center;font-weight:600;font-size:2.5cqw;padding:.9cqw;margin-top:1.4cqw;overflow-wrap:anywhere}
+.sg{display:grid;grid-template-columns:1.05fr 1.35fr 1fr 1.2fr;border-left:.2cqw solid #4f97c6}.sg div{border:solid #4f97c6;border-width:0 .2cqw .2cqw 0;padding:.8cqw;overflow-wrap:anywhere}.sg div:nth-child(odd){background:#eef5fa;font-weight:600}
+.sp{display:grid;grid-template-columns:1fr 1fr;gap:1.2cqw;margin-top:1.4cqw}.sp figure{margin:0;border:.2cqw solid #4f97c6}.sp img{width:100%;height:32cqw;object-fit:contain;display:block}.sp figcaption{background:#b5dbf1;text-align:center;font-weight:600;padding:.5cqw;overflow-wrap:anywhere}.sr{border:solid #4f97c6;border-width:0 .2cqw .2cqw;padding:1.6cqw;min-height:12cqw}.sr ul,.sr ol{margin:0;padding-left:3cqw}
+.app{grid-template-columns:232px minmax(0,1fr)}
+.who{display:flex;align-items:center;gap:10px;border:0;background:none;cursor:pointer;min-height:44px;text-align:left;border-radius:var(--r);padding:4px 8px}.who:hover{background:var(--soft)}.who span{line-height:1.25;font-size:14px;font-weight:500}.who small{display:block;font-size:13px;font-weight:400;color:var(--dim)}
+.av{width:36px;height:36px;border-radius:50%;background:var(--act);color:var(--on);display:grid;place-items:center;font-size:14px;font-weight:600;flex:none}
+.hero{position:relative;overflow:hidden;border-radius:12px;background:#00205b;color:#fff;min-height:190px;display:grid;align-content:center;padding:26px clamp(18px,3vw,34px);margin-bottom:20px}.hero svg{position:absolute;inset:0;width:100%;height:100%}.hero div{position:relative;max-width:26ch}.hero h2{font-size:clamp(24px,3vw,32px);line-height:1.15}.hero p{margin-top:8px;color:#dcecf7}
+.mods{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:20px}.mods button{border:1px solid var(--line);border-radius:12px;background:var(--bg);text-align:left;padding:18px;cursor:pointer;display:grid;gap:4px;font-size:14px;color:var(--dim)}.mods button:hover{border-color:var(--act);background:var(--soft)}.mods svg{width:28px;height:28px;color:var(--act);margin-bottom:8px}.mods b{font-size:17px;color:var(--ink)}
+.duo{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}
+.cols{display:grid;grid-template-columns:repeat(13,minmax(0,1fr));gap:5px;height:190px}.cols div{display:grid;grid-template-rows:minmax(0,1fr) auto;text-align:center;font-size:13px;color:var(--dim)}.cols .v{display:flex;flex-direction:column;justify-content:flex-end;align-items:stretch;border-bottom:1px solid var(--line)}.cols .v b{color:var(--ink)}.cols i{display:block;background:var(--act);border-radius:3px 3px 0 0}.cols .late i{background:var(--stop)}.cols .l{padding-top:5px;white-space:nowrap}
+.li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 14px;align-items:center;padding:12px 0;border-top:1px solid var(--line)}.li:first-of-type{border-top:0}.li span{font-size:14px}
+.ti{margin-bottom:10px;display:flex;justify-content:space-between;align-items:center;gap:10px}
+@media(max-width:1060px){.mods{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:960px){.duo{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:820px){aside{display:contents}nav{grid-template-columns:repeat(5,minmax(0,1fr))}nav button{font-size:13px;letter-spacing:-.02em}nav [data-k=activity]{display:none}.mods button{padding:14px}.cols{gap:3px}.cols .l{font-size:13px}.cols div:nth-child(even) .l{visibility:hidden}.hero{align-content:start;padding-bottom:135px}.hero svg{top:auto;bottom:0;height:130px}.hero svg>path{display:none}}
+.app{grid-template-rows:auto minmax(0,1fr) auto}
+.top{grid-column:1/-1;position:sticky;top:0;z-index:6;background:var(--bg);border-bottom:1px solid var(--line);display:grid;grid-template-columns:232px minmax(0,1fr) auto;align-items:center;min-height:68px}
+.brand{display:flex;align-items:center;gap:12px;padding:0 0 0 20px;border:0;background:none;cursor:pointer;min-height:48px;text-align:left}.brand .logo{margin:0;align-self:center;border-color:var(--edge)}.brand small{font-size:13px;line-height:1.25;color:var(--dim);font-weight:500}
+.top form{position:relative;max-width:520px;margin:0 clamp(16px,3.4vw,48px)}.top form>svg{position:absolute;left:14px;top:12px;color:var(--dim)}.top form input{padding-left:44px;background:var(--soft);border-color:transparent}.top form input:focus{background:var(--bg);border-color:var(--act)}
+.tools{display:flex;align-items:center;gap:6px;padding-right:clamp(12px,3.4vw,48px);position:relative}.tb{position:relative;width:44px;height:44px;border:0;border-radius:var(--r);background:none;display:grid;place-items:center;cursor:pointer}.tb:hover,.tb[aria-expanded=true],.who[aria-expanded=true]{background:var(--soft)}
+.tb em{position:absolute;top:3px;right:1px;min-width:19px;height:19px;padding:0 5px;border-radius:10px;background:#b3261e;color:#fff;font-size:13px;line-height:19px;font-style:normal;font-weight:600;text-align:center}.only{display:none}
+.who{margin-left:4px}.who svg{width:16px;height:16px;color:var(--dim)}
+.drop{position:absolute;top:calc(100% + 8px);background:var(--bg);border:1px solid var(--line);border-radius:12px;box-shadow:0 14px 34px #00153d33;padding:8px;z-index:7;max-height:70vh;overflow:auto}#pop{right:clamp(12px,3.4vw,48px);width:330px}#sr{left:0;right:0}
+.drop h2{font-size:16px;padding:8px 12px}.drop p{padding:4px 12px 10px}.drop button{width:100%;min-height:44px;border:0;border-radius:var(--r);background:none;display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:2px 12px;align-items:center;text-align:left;padding:8px 12px;cursor:pointer;font-size:15px}.drop button:hover,.drop button:focus-visible{background:var(--soft)}.drop button>span:not(.chip){grid-column:2}.drop button small{display:block;font-size:14px;color:var(--dim)}.drop .chip{grid-column:3}.drop hr{border:0;border-top:1px solid var(--line);margin:6px 0}.drop .all{display:block;text-align:center;font-weight:500;color:var(--act)}
+aside{top:68px;height:calc(100vh - 68px);padding-top:18px}
+footer{grid-column:1/-1;background:#001845;color:#d3e4f2;position:relative;z-index:1}
+footer .f1{display:grid;grid-template-columns:minmax(0,1.7fr) repeat(3,minmax(0,1fr));gap:32px clamp(20px,4vw,56px);padding:44px clamp(16px,3.4vw,48px) 34px}
+footer .logo{display:inline-block;margin:0 0 14px}footer p{font-size:15px;max-width:44ch}footer h2{font-size:15px;color:#fff;margin-bottom:8px}footer ul{list-style:none;padding:0}footer li button{border:0;background:none;color:#d3e4f2;font-size:15px;min-height:40px;padding:6px 0;cursor:pointer;text-align:left}footer li button:hover{color:#fff;text-decoration:underline;text-underline-offset:4px}
+footer dl{margin:0;display:grid;gap:10px;font-size:15px}footer dt{color:#a3bfd6;font-size:14px}footer dd{margin:0;color:#fff}
+footer .f2{border-top:1px solid #ffffff2e;padding:16px clamp(16px,3.4vw,48px);display:flex;flex-wrap:wrap;gap:6px 28px;justify-content:space-between;font-size:14px}footer .f2 p{font-size:14px;max-width:none}
+@media(max-width:1060px){.brand small{display:none}.top{grid-template-columns:auto minmax(0,1fr) auto}footer .f1{grid-template-columns:repeat(3,minmax(0,1fr))}footer .f1>div:first-child{grid-column:1/-1}}
+@media(max-width:820px){.top{grid-template-columns:minmax(0,1fr) auto;min-height:60px}.top .brand{padding-left:16px}.brand .logo{display:block!important;font-size:17px}.only{display:grid}.wide{display:none}.who span:not(.av),.who>svg{display:none}.who{padding:4px}
+.top form{display:none;grid-column:1/-1;grid-row:2;margin:0 16px 12px;max-width:none}.tools{position:static;grid-row:1;grid-column:2}.top.find-on form{display:block}#pop{left:12px;right:12px;width:auto}.page{padding-bottom:40px}footer{padding-bottom:calc(66px + env(safe-area-inset-bottom,0px))}}
+@media(max-width:600px){footer .f1{grid-template-columns:repeat(2,minmax(0,1fr));padding-top:32px}footer .f1>div:last-child{grid-column:1/-1}footer dl{grid-template-columns:repeat(2,minmax(0,1fr))}}
+dialog{border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);width:min(600px,94vw);padding:24px;max-height:92vh;overflow:auto}dialog::backdrop{background:#0b1d3a99}
+.empty{border-radius:12px;background:var(--soft);padding:44px 20px;text-align:center;display:grid;gap:10px;justify-items:center}
+</style>
+<dialog id="dlg"></dialog><div id="toast" role="status" hidden></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js" defer></script>
+<script>
+{
+const $=(q,r=document)=>r.querySelector(q),$$=(q,r=document)=>[...r.querySelectorAll(q)];
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+const key=v=>String(v??'').normalize('NFKC').replace(/[^a-z0-9]/gi,'').toUpperCase();
+const p2=n=>String(n).padStart(2,'0');
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+p2(d.getMonth()+1)+'-'+p2(d.getDate())};
+const nowM=()=>{const d=new Date();return d.getFullYear()*12+d.getMonth()};
+const fm=m=>m==null?'':p2(m%12+1)+'/'+Math.floor(m/12);
+const dmy=s=>s?s.split('-').reverse().join('/'):'';
 
-  <div id="appShell" class="flex min-h-screen">
-    <aside id="sidebar" class="sidebar no-print flex flex-col border-r border-slate-200 bg-sidebar text-white">
-      <div class="flex items-center gap-3 border-b border-slate-700 p-4">
-        <div class="logo-mark text-xl">ENG360</div>
-        <div class="sidebar-label">
-          <div class="text-sm font-black leading-tight">Engineering</div>
-          <div class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Suite v1.1</div>
-        </div>
-      </div>
-      <nav class="flex-1 overflow-y-auto p-3">
-        <div class="sidebar-section-label mb-2 px-2 text-[10px] font-bold uppercase tracking-wider text-slate-500">Applications</div>
-        <div id="appNav" class="space-y-1"></div>
-      </nav>
-      <div class="border-t border-slate-700 p-3">
-        <div class="sidebar-user flex items-center gap-2 rounded-md bg-slate-800 p-2">
-          <div class="flex h-8 w-8 items-center justify-center rounded-full bg-aviation text-xs font-black">U</div>
-          <div class="sidebar-user-details min-w-0">
-            <div id="userDisplay" class="truncate text-sm font-bold">Guest</div>
-            <div id="userRole" class="truncate text-[10px] font-bold uppercase text-slate-400">Not signed in</div>
-          </div>
-          <button id="logoutBtn" class="ml-auto rounded p-1 text-slate-400 hover:text-white" title="Sign out">
-            <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/></svg>
-          </button>
-        </div>
-      </div>
-    </aside>
+/* ---------- Dates: month index = year*12+month. amb = could be read as D/M or M/D ---------- */
+const MON=['jan','feb','mar','apr','may','jun','jul','aug','sep','oct','nov','dec'];
+function parseM(v,order='MDY'){
+  const mk=(y,m,amb)=>{y=+y;if(y<100)y+=2000;return m>=1&&m<=12&&y>=1950&&y<2100?{m:y*12+(m-1),amb:!!amb}:null};
+  if(v instanceof Date)return mk(v.getFullYear(),v.getMonth()+1);
+  if(typeof v==='number'){if(v<18000||v>75000)return null;const d=new Date(Math.round((v-25569)*864e5));return mk(d.getUTCFullYear(),d.getUTCMonth()+1)}
+  const t=String(v??'').trim();let x;
+  if(x=t.match(/^(\d{1,2})[\/.-](\d{1,2})[\/.-](\d{4}|\d{2})$/)){const a=+x[1],b=+x[2];
+    if(a>12&&b>12)return null;if(a>12)return mk(x[3],b);if(b>12)return mk(x[3],a);
+    return mk(x[3],order==='DMY'?b:a,a!==b)}
+  if(x=t.match(/^(\d{4})[\/.-](\d{1,2})(?:[\/.-]\d{1,2})?(?:[T ].*)?$/))return mk(x[1],+x[2]);
+  if(x=t.match(/^(\d{1,2})[\/.-](\d{4})$/))return mk(x[2],+x[1]);
+  if(x=t.match(/^(?:\d{1,2}[\s-])?([a-z]{3})[a-z]*[\s-](\d{4}|\d{2})$/i))return mk(x[2],MON.indexOf(x[1].toLowerCase())+1);
+  return null;
+}
 
-    <main class="flex-1 flex flex-col min-w-0">
-      <header class="no-print flex items-center justify-between border-b border-slate-200 bg-white px-6 py-3">
-        <div class="flex items-center gap-3">
-          <button id="sidebarToggle" class="rounded-md p-2 text-slate-500 hover:bg-slate-100 hover:text-slate-900" type="button" title="Collapse navigation" aria-label="Collapse navigation" aria-expanded="true">
-            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"/></svg>
-          </button>
-          <div>
-            <h1 id="pageTitle" class="text-lg font-black text-slate-900">Dashboard</h1>
-            <p id="pageSubtitle" class="text-xs font-semibold text-slate-500">Select an application to begin</p>
-          </div>
-        </div>
-        <div class="flex items-center gap-2">
-          <span id="statusBadge" class="hidden rounded-full bg-green-100 px-2.5 py-1 text-[10px] font-bold uppercase text-green-700">Online</span>
-        </div>
-      </header>
-      <section id="contentArea" class="flex-1 overflow-hidden relative">
-        <div id="dashboard" class="absolute inset-0 overflow-auto p-6">
-          <div class="mx-auto max-w-5xl">
-            <div class="mb-6 rounded-lg border border-slate-200 bg-white p-5 shadow-sm">
-              <h2 class="text-sm font-black uppercase tracking-wide text-slate-700">Welcome to ENG360</h2>
-              <p class="mt-1 text-sm text-slate-600">Aviation cabin-safety engineering tools. Select an application below to launch.</p>
-            </div>
-            <div id="appGrid" class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3"></div>
-          </div>
-        </div>
-        <iframe id="appFrame" class="app-frame hidden" title="Active Application"></iframe>
-      </section>
-    </main>
-  </div>
+/* ---------- Built-in templates (your wording; certificate and mask expiry are now filled per job) ---------- */
+const TAIL='\nNEXT MAINTENANCE DUE ON: {{nextMaintenanceDue}}.';
+const T1='CYLINDER INSPECTED, TESTED AND REFILLED WITH MIL-PRF-27210J AVIATOR\'S BREATHING ';
+const MID='CYLINDER INITIAL HST/DOM: {{dom}}.\nCYLINDER FINITE LIFE: {{lifeExpiry}}.\nLAST HST/OVH DATE: {{hst}}.\nNEXT HST/OVH DATE: {{nextHst}}.\n';
+const BUILT={
+'9700G2ABF10A':T1+'TYPE I OXYGEN GAS AS PER CMM 35-31-55, REV:9 DATED:28/05/2024, TASK 35-31-55-610-801-A01.\n'+MID+'CYLINDER DOM VERIFIED AND UPDATED AS PER TN35-021.\nPURITY CERTIFICATE NUMBER: {{purityCert}}.'+TAIL,
+'3552AAADAACXCD':T1+'OXYGEN TYPE I OXYGEN GAS AS PER CMM 35-35-52, REV :06, DATED: 08/08/2024, SUB TASK 35-35-52-440-005-A01.\nMASK ASSEMBLY REPLACED, MASK EXPIRY: {{maskExpiry}}.\nCYLINDER INITIAL HST/DOM: {{dom}}.\nCYLINDER FINITE LIFE: {{lifeExpiry}}.\nCYLINDER LAST HST/OVH DATE: {{hst}}.\nCYLINDER NEXT HST/OVH DATE: {{nextHst}}.\nPURITY CERTIFICATE NO: {{purityCert}}.'+TAIL,
+'804044-15':T1+'TYPE I OXYGEN GAS AS PER CMM 35-20-44, REV:04 DATED: 14/05/2025, SUBTASK 35-20-44-440-007-A01.\n'+MID+'PURITY CERTIFICATE NUMBER: {{purityCert}}.'+TAIL,
+'806835-01':T1+'TYPE I OXYGEN GAS AS PER CMM 35-18-35, REV: 05 DATED: 11/07/2024, TASK 35-18-35-610-801-A01.\n'+MID+'CERTIFICATE NUMBER: {{purityCert}}.'+TAIL,
+'M03048':T1+'TYPE I OXYGEN GAS AS PER OMM MO3048-ISSUE-4 DATED: 14/05/2013, SECTION 4.1.\nMASK EXPIRY: {{maskExpiry}}.\nCYLINDER DMF: {{dom}}.\nLAST HST DATE: {{hst}}.\nNEXT HST DUE DATE: {{nextHst}}.\nNOTE 1: BAYONET CONNECTOR AND MASK FOUND SEALED AND STOWED WITHIN THE CASE.\nNOTE 2: THE P/N HAS BEEN VERIFIED AND FOUND CORRECT.\nNOTE 3: THIS OXYGEN GAS MEETS THE STANDARD OF MIL-PRF-27210J (SPEC FOR TYPE I GASEOUS OXYGEN).\nCERTIFICATE NUMBER: {{purityCert}}.'+TAIL};
+const TOK=['dom','hst','lifeExpiry','nextHst','nextMaintenanceDue','purityCert','maskExpiry'];
+const newTpl=()=>'CYLINDER INSPECTED, TESTED AND REFILLED AS PER CMM ____, REV: ____ DATED: ____, TASK ____.\n'+MID+'PURITY CERTIFICATE NUMBER: {{purityCert}}.'+TAIL;
 
-  <script type="module">
-    const AppRegistry = {
-      apps: [
-        {
-          id: "shop-report-form",
-          name: "Shop Report Builder",
-          description: "Cabin-safety workshop inspection and findings report with PDF export.",
-          icon: `<svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>`,
-            path: "apps/shop-report-form/index.html",
-          color: "bg-aviation"
-        },
-        {
-            id: "asset-release",
-            name: "Comment Generator",
-            description: "Select an asset and generate a controlled release comment.",
-            icon: `<svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m-9-9h.01M9 3h6a2 2 0 012 2v14a2 2 0 01-2 2H9a2 2 0 01-2-2V5a2 2 0 012-2z"/></svg>`,
-            path: "apps/asset-release/index.html",
-            color: "bg-emerald-600"
-        }
-      ]
-    };
+const A=(pn,sn,dom,hst)=>({id:uid(),pn,sn,dom:parseM(dom)?.m,hst:parseM(hst)?.m,mask:'',sample:1});
+const fresh=()=>({v:1,view:'cylinders',f:'all',q:'',sel:null,rep:null,tp:'804044-15',cert:'',cmm:{},alias:{},order:'DMY',reports:[],
+  tpl:Object.fromEntries(Object.entries(BUILT).map(([k,t])=>[k,{text:t,life:15,hst:5}])),
+  assets:[A('804044-15','C24020041','12/2024','12/2024'),A('M03048-01','LH1175','01/2023','01/2023'),A('9700G2ABF10A','SAMPLE-1','03/2012','06/2024'),A('3552AAADAACXCD','SAMPLE-2','09/2021','09/2021'),A('806835-01','SAMPLE-3','06/2011','07/2024'),A('804044-15','SAMPLE-4','05/2022','05/2022')]});
+let S;
 
-    const Auth = {
-      sessionKey: "eng360_session.v1",
-      userKey: "eng360_user.v1",
-      isLoggedIn() {
-        return sessionStorage.getItem(this.sessionKey) === "active";
-      },
-      login(email) {
-        sessionStorage.setItem(this.sessionKey, "active");
-        sessionStorage.setItem(this.userKey, email);
-      },
-      logout() {
-        sessionStorage.removeItem(this.sessionKey);
-        sessionStorage.removeItem(this.userKey);
-      },
-      getUser() {
-        return sessionStorage.getItem(this.userKey) || "user@eng360.app";
-      }
-    };
+/* ---------- Storage: IndexedDB, so photos don't hit the 5 MB localStorage limit ---------- */
+const idb=()=>new Promise((r,j)=>{const q=indexedDB.open('eng360',1);q.onupgradeneeded=()=>q.result.createObjectStore('kv');q.onsuccess=()=>r(q.result);q.onerror=()=>j(q.error)});
+const load=async()=>{try{const d=await idb();return await new Promise(r=>{const q=d.transaction('kv').objectStore('kv').get('state');q.onsuccess=()=>r(q.result);q.onerror=()=>r()})}catch{}};
+let tm,failed;
+const put=async()=>{clearTimeout(tm);try{const d=await idb();await new Promise((r,j)=>{const t=d.transaction('kv','readwrite');t.objectStore('kv').put(S,'state');t.oncomplete=r;t.onerror=t.onabort=()=>j(t.error)})}catch{if(!failed){failed=1;toast('This browser is not saving. Export the PDF before you close the page.')}}};
+const save=()=>{clearTimeout(tm);tm=setTimeout(put,250)};
+addEventListener('pagehide',()=>S&&put());
 
-    const UI = {
-      init() {
-        this.cache();
-        this.bind();
-        if (localStorage.getItem("eng360_sidebar_collapsed.v1") === "true") {
-          this.appShell.classList.add("sidebar-collapsed");
-          this.sidebarToggle.setAttribute("aria-expanded", "false");
-          this.sidebarToggle.setAttribute("aria-label", "Expand navigation");
-          this.sidebarToggle.title = "Expand navigation";
-        }
-        this.renderSidebar();
-        this.renderDashboard();
-        this.syncAuth();
-      },
-      cache() {
-        this.authOverlay = document.getElementById("authOverlay");
-        this.authForm = document.getElementById("authForm");
-        this.authEmail = document.getElementById("authEmail");
-        this.authPassword = document.getElementById("authPassword");
-        this.authError = document.getElementById("authError");
-        this.appShell = document.getElementById("appShell");
-        this.sidebarToggle = document.getElementById("sidebarToggle");
-        this.appNav = document.getElementById("appNav");
-        this.appGrid = document.getElementById("appGrid");
-        this.appFrame = document.getElementById("appFrame");
-        this.dashboard = document.getElementById("dashboard");
-        this.pageTitle = document.getElementById("pageTitle");
-        this.pageSubtitle = document.getElementById("pageSubtitle");
-        this.userDisplay = document.getElementById("userDisplay");
-        this.userRole = document.getElementById("userRole");
-        this.logoutBtn = document.getElementById("logoutBtn");
-        this.statusBadge = document.getElementById("statusBadge");
-      },
-      bind() {
-        this.authForm.addEventListener("submit", e => {
-          e.preventDefault();
-          this.handleLogin();
-        });
-        this.logoutBtn.addEventListener("click", () => {
-          Auth.logout();
-          this.syncAuth();
-        });
-        this.sidebarToggle.addEventListener("click", () => this.toggleSidebar());
-        window.addEventListener("message", e => {
-          if (e.data && e.data.type === "eng360-set-title") {
-            this.pageTitle.textContent = e.data.title || "Application";
-            this.pageSubtitle.textContent = e.data.subtitle || "";
-          }
-        });
-      },
-      toggleSidebar() {
-        const collapsed = this.appShell.classList.toggle("sidebar-collapsed");
-        this.sidebarToggle.setAttribute("aria-expanded", String(!collapsed));
-        this.sidebarToggle.setAttribute("aria-label", collapsed ? "Expand navigation" : "Collapse navigation");
-        this.sidebarToggle.title = collapsed ? "Expand navigation" : "Collapse navigation";
-        localStorage.setItem("eng360_sidebar_collapsed.v1", String(collapsed));
-      },
-      handleLogin() {
-        const email = this.authEmail.value.trim();
-        const password = this.authPassword.value.trim();
-        if (!email || !password) {
-          this.authError.classList.remove("hidden");
-          return;
-        }
-        this.authError.classList.add("hidden");
-        Auth.login(email);
-        this.syncAuth();
-      },
-      syncAuth() {
-        if (Auth.isLoggedIn()) {
-          this.authOverlay.classList.add("hidden");
-          this.authOverlay.classList.remove("flex");
-          this.userDisplay.textContent = Auth.getUser().split("@")[0];
-          this.userRole.textContent = "Engineer";
-          this.statusBadge.classList.remove("hidden");
-        } else {
-          this.authOverlay.classList.remove("hidden");
-          this.authOverlay.classList.add("flex");
-          this.userDisplay.textContent = "Guest";
-          this.userRole.textContent = "Not signed in";
-          this.statusBadge.classList.add("hidden");
-          this.closeApp();
-        }
-      },
-      renderSidebar() {
-        this.appNav.innerHTML = AppRegistry.apps.map(app => `
-          <button data-app="${app.id}" class="sidebar-link flex w-full items-center gap-2 rounded-md border-l-3 border-transparent px-3 py-2 text-left text-sm font-semibold text-slate-300 hover:text-white">
-            <span class="flex h-8 w-8 items-center justify-center rounded-md ${app.color} text-white">${app.icon}</span>
-            <span class="sidebar-label truncate">${app.name}</span>
-          </button>
-        `).join("");
-        this.appNav.querySelectorAll("[data-app]").forEach(btn => {
-          btn.addEventListener("click", () => this.openApp(btn.dataset.app));
-        });
-      },
-      renderDashboard() {
-        this.appGrid.innerHTML = AppRegistry.apps.map(app => `
-          <div class="app-card cursor-pointer rounded-lg border border-slate-200 bg-white p-5 shadow-sm" data-launch="${app.id}">
-            <div class="flex items-center gap-3">
-              <div class="flex h-10 w-10 items-center justify-center rounded-lg ${app.color} text-white">${app.icon}</div>
-              <div>
-                <div class="font-black text-slate-900">${app.name}</div>
-                <div class="text-xs text-slate-500">${app.path ? "Ready" : "Coming soon"}</div>
-              </div>
-            </div>
-            <p class="mt-3 text-sm text-slate-600">${app.description}</p>
-            ${app.path ? `<button class="mt-4 rounded-md bg-aviation px-4 py-2 text-xs font-bold text-white hover:bg-aviation/90">Launch</button>` : `<button disabled class="mt-4 rounded-md bg-slate-200 px-4 py-2 text-xs font-bold text-slate-400">Notify Me</button>`}
-          </div>
-        `).join("");
-        this.appGrid.querySelectorAll("[data-launch]").forEach(card => {
-          card.addEventListener("click", () => {
-            const id = card.dataset.launch;
-            const app = AppRegistry.apps.find(a => a.id === id);
-            if (app && app.path) this.openApp(id);
-          });
-        });
-      },
-      openApp(id) {
-        const app = AppRegistry.apps.find(a => a.id === id);
-        if (!app || !app.path) return;
-        this.dashboard.classList.add("hidden");
-        this.appFrame.classList.remove("hidden");
-        this.appFrame.src = app.path;
-        this.pageTitle.textContent = app.name;
-        this.pageSubtitle.textContent = app.description;
-        this.appNav.querySelectorAll("[data-app]").forEach(btn => {
-          btn.classList.toggle("active", btn.dataset.app === id);
-        });
-      },
-      closeApp() {
-        this.appFrame.src = "about:blank";
-        this.appFrame.classList.add("hidden");
-        this.dashboard.classList.remove("hidden");
-        this.pageTitle.textContent = "Dashboard";
-        this.pageSubtitle.textContent = "Select an application to begin";
-        this.appNav.querySelectorAll("[data-app]").forEach(btn => btn.classList.remove("active"));
-      }
-    };
+/* ---------- Rules ---------- */
+function tplFor(pn){
+  const k=key(pn),names=Object.keys(S.tpl),hit=names.find(n=>key(n)===k)||names.find(n=>n===S.alias[k]);
+  if(hit)return{name:hit,...S.tpl[hit]};
+  const near=names.filter(n=>k.startsWith(key(n))).sort((a,b)=>b.length-a.length)[0];
+  return{none:1,near};
+}
+function calc(a){
+  const t=tplFor(a.pn),life=t.life||15,h=t.hst||5;
+  const end=a.dom==null?null:a.dom+life*12,next=a.hst==null?null:a.hst+h*12;
+  return{t,life,end,next,due:end==null||next==null?null:Math.min(end,next)};
+}
+const openFinding=a=>S.reports.find(r=>!r.closed&&key(r.sn)===key(a.sn)&&key(r.pn)===key(a.pn));
+/* Checks that come from the record itself */
+function check(a){
+  const c=calc(a),n=nowM(),stop=[],warn=[];
+  if(c.t.none)stop.push(c.t.near?`No template for ${a.pn}. The closest is ${c.t.near}, which needs your confirmation.`:`No template for ${a.pn}. Add one under Templates.`);
+  if(a.dom==null)stop.push('Date of manufacture is missing or unreadable.');
+  if(a.hst==null)stop.push('Last HST date is missing or unreadable.');
+  if(a.dom>n)stop.push('Date of manufacture is in the future.');
+  if(a.hst>n)stop.push('Last HST date is in the future.');
+  if(a.dom!=null&&a.hst!=null&&a.hst<a.dom)stop.push('Last HST is earlier than the date of manufacture.');
+  if(c.end!=null&&c.end<=n)stop.push(`Life limit reached 01/${fm(c.end)}.`);
+  if(c.next!=null&&c.next<=n&&!(c.end<=n))stop.push(`HST overdue since 01/${fm(c.next)}. Record the new HST date first.`);
+  const f=openFinding(a);if(f)stop.push(`Open finding: ${f.title||'untitled report'}.`);
+  if(!stop.length&&c.due-n<=6)warn.push(`${c.end<=c.next?'Life limit':'HST'} falls due 01/${fm(c.due)}, within 6 months.`);
+  return{...c,stop,warn,s:stop.length?'stop':warn.length?'soon':'ok'};
+}
+const refOf=t=>(t.match(/\b(?:CMM|OMM)\b[\s\S]*?(?=,?\s*(?:SUB ?TASK|TASK|SECTION)\b|\.\s*\n|$)/i)||[''])[0].trim();
+const uses=(t,k)=>new RegExp('{{\\s*'+k+'\\s*}}').test(t);
+/* Extra checks needed at the moment of release */
+function release(a){
+  const r=check(a),stop=[...r.stop];
+  if(!r.t.none){
+    if(uses(r.t.text,'purityCert')&&!S.cert.trim())stop.push('Enter the purity certificate number.');
+    if(uses(r.t.text,'maskExpiry')){if(!a.mask)stop.push('Enter the mask expiry date.');else if(a.mask<=today())stop.push('The mask has expired.')}
+    if(/____/.test(r.t.text))stop.push('The template still has blanks (____).');
+    if(S.cmm[r.t.name]!==today())stop.push('Confirm that the manual revision is current.');
+  }
+  return{...r,stop};
+}
+function comment(a,html){
+  const c=calc(a);if(c.t.none)return'';
+  const v={dom:fm(a.dom),hst:fm(a.hst),lifeExpiry:fm(c.end),nextHst:fm(c.next),nextMaintenanceDue:c.due==null?'':'01/'+fm(c.due),purityCert:S.cert.trim(),maskExpiry:dmy(a.mask)};
+  const t=html?esc(c.t.text):c.t.text;
+  return t.replace(/{{\s*(\w+)\s*}}/g,(m,k)=>!TOK.includes(k)?m:v[k]?(html?esc(v[k]):v[k]):html?'<mark>MISSING</mark>':'MISSING');
+}
 
-    document.addEventListener("DOMContentLoaded", () => UI.init());
-  </script>
+/* ---------- Views ---------- */
+const VIEWS=[['overview','Overview'],['cylinders','Cylinders'],['release','Release'],['reports','Reports'],['templates','Templates'],['activity','Activity']];
+const cur=()=>S.assets.find(a=>a.id===S.sel);
+const rep=()=>S.reports.find(r=>r.id===S.rep);
+const why=(l,c='')=>l.map(x=>`<li class="${c}">${ic(c==='o1'?'yes':'no')}<span>${esc(x)}</span></li>`).join('');
+const ICON={bell:'M6 17V11a6 6 0 0 1 12 0v6l2 2H4l2-2ZM10 21h4',chev:'M6 9l6 6 6-6',out:'M14 4h5v16h-5M10 8l-4 4 4 4M6 12h9',overview:'M4 4h7v7H4V4ZM13 4h7v7h-7V4ZM4 13h7v7H4v-7ZM13 13h7v7h-7v-7',activity:'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18ZM12 7v5l3 2',cylinders:'M9 3h6M12 3v3M8 21h8a1 1 0 0 0 1-1V11a5 5 0 0 0-10 0v9a1 1 0 0 0 1 1ZM7 14h10',release:'M9 12l2 2 4-4M12 3l7 3v5c0 5-3 8-7 10-4-2-7-5-7-10V6l7-3Z',reports:'M6 3h8l4 4v14H6V3ZM14 3v4h4M9 12h6M9 16h6',templates:'M4 5h16M4 10h16M4 15h10M4 20h7',plus:'M12 5v14M5 12h14',up:'M12 16V4M7 9l5-5 5 5M4 20h16',down:'M12 4v12M7 11l5 5 5-5M4 20h16',search:'M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14ZM20 20l-4-4',flag:'M5 21V4h12l-2 4 2 4H5',pen:'M4 20h4L19 9l-4-4L4 16v4ZM13 7l4 4',copy:'M9 9h11v11H9V9ZM5 15H4V4h11v1',bin:'M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5M14 11v5',rot:'M20 12a8 8 0 1 1-3-6.2M20 3v5h-5',cam:'M4 8h4l2-3h4l2 3h4v11H4V8ZM12 16a3 3 0 1 0 0-6 3 3 0 0 0 0 6Z',no:'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18ZM12 8v5M12 16v.1',yes:'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18ZM8 12l3 3 5-6'};
+const ic=k=>`<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="${ICON[k]}"/></svg>`;
+const head=(h,p,act='')=>{$('#head').innerHTML=`<div><h1>${esc(h)}</h1><p>${esc(p)}</p></div>${act?`<div class="row">${act}</div>`:''}`};
+function listed(){const q=key(S.q);return S.assets.map(a=>[a,check(a)]).filter(([a,c])=>(S.f==='all'||c.s===S.f)&&(!q||key(a.pn+a.sn).includes(q))).sort((x,y)=>(x[1].due??-1)-(y[1].due??-1))}
+
+function vCylinders(){
+  const n={ok:0,soon:0,stop:0};S.assets.forEach(a=>n[check(a).s]++);
+  head('Cylinders',S.assets.length?'Each bar runs from manufacture to life limit. Navy is life used and the white line is the next HST.':'Load your list to see what is due.',`<button class="b" data-a="edit">${ic('plus')}Add one</button><button class="b p" data-a="import">${ic('up')}Import list</button>`);
+  $('#main').innerHTML=`<div class="sum">${[['all','All cylinders',S.assets.length],['stop','Blocked',n.stop],['soon','Due in 6 months',n.soon],['ok','Clear',n.ok]].map(([k,l,c])=>`<button data-a="filter" data-k="${k}" aria-pressed="${S.f===k}"><b>${c}</b>${l}</button>`).join('')}</div>
+  <div class="find">${ic('search')}<input id="q" type="search" placeholder="Search part or serial number" aria-label="Search" value="${esc(S.q)}"></div>
+  ${S.assets.some(a=>a.sample)?'<p class="dim sm" style="margin-top:10px">Sample records. They go when you import your own list.</p>':''}<div id="list"></div>`;
+  drawList();
+}
+const chip=s=>`<span class="chip ${s==='ok'?'ok':s==='soon'?'warn':'stop'}">${s==='ok'?'Clear':s==='soon'?'Due soon':'Blocked'}</span>`;
+function drawList(){
+  const l=listed();
+  $('#list').innerHTML=l.slice(0,200).map(([a,c])=>{
+    const span=c.life*12,n=nowM(),pc=x=>Math.max(0,Math.min(100,(x-a.dom)/span*100)),has=a.dom!=null;
+    return`<article class="cyl"><div class="id"><b>${esc(a.sn||'No S/N')}</b><span class="dim sm">${esc(a.pn||'No P/N')}</span></div>
+    <div class="t"><div class="tank" role="img" aria-label="${has?Math.round(pc(n))+'% of life used':'No date of manufacture'}"><span>${has?`<i style="width:${pc(n)}%"></i>`:''}${has&&c.next!=null&&c.next<c.end?`<u style="left:${pc(c.next)}%"></u>`:''}</span></div><div class="ends"><span>Made ${fm(a.dom)||'unknown'}</span><span>HST ${fm(c.next)||'unknown'}</span><span>Life ${fm(c.end)||'unknown'}</span></div></div>
+    <div class="st8">${chip(c.s)}<span>${esc(c.stop[0]||(c.due!=null?'Next maintenance 01/'+fm(c.due):''))}</span></div>
+    <div class="do"><button class="b" data-a="rel" data-id="${a.id}">Release</button><button class="b i" data-a="newrep" data-id="${a.id}" title="Report a finding" aria-label="Report a finding on ${esc(a.sn)}">${ic('flag')}</button><button class="b i" data-a="edit" data-id="${a.id}" title="Edit cylinder" aria-label="Edit ${esc(a.sn)}">${ic('pen')}</button></div></article>`}).join('')
+    ||`<div class="empty" style="margin-top:16px"><h2>${S.assets.length?'No cylinders match':'No cylinders yet'}</h2><p class="dim">${S.assets.length?'Clear the search or choose another group.':'Import an Excel or CSV file with P/N, S/N, DOM and HST.'}</p></div>`;
+  if(l.length>200)$('#list').insertAdjacentHTML('beforeend',`<p class="dim sm" style="padding:16px 0">Showing the 200 due soonest of ${l.length}. Search to find the rest.</p>`);
+}
+
+function vRelease(){
+  const a=cur();
+  head('Release comment','You can copy the comment once every check passes.');
+  if(!S.assets.length){$('#main').innerHTML=`<div class="empty"><h2>No cylinders to release</h2><button class="b p" data-a="import">${ic('up')}Import list</button></div>`;return}
+  $('#main').innerHTML=`<div class="two"><div class="card stack"><label>Serial number<input id="find" list="sns" autocomplete="off" placeholder="Type or scan" value="${esc(a?a.sn:'')}"></label><datalist id="sns">${S.assets.slice(0,2000).map(x=>`<option value="${esc(x.sn)}">${esc(x.pn)}</option>`).join('')}</datalist><div id="pick"></div><div id="need" class="stack"></div></div><div class="stack" id="res"></div></div>`;
+  drawNeed();
+}
+function drawNeed(){
+  const a=cur();if(!a){$('#need').innerHTML='';$('#res').innerHTML='<div class="empty"><h2>Pick a cylinder</h2><p class="dim">Enter a serial number to see its dates and comment.</p></div>';return}
+  const c=calc(a),t=c.t;
+  $('#need').innerHTML=`<div><span class="dim sm">Part number</span><h2>${esc(a.pn)}</h2></div>`+(t.none?(t.near?`<p>There is no template for this exact part number. Check in the manual that ${esc(t.near)} covers it.</p><button class="b" data-a="alias" data-k="${esc(t.near)}">Use the ${esc(t.near)} template</button>`:`<button class="b p" data-a="addtpl" data-k="${esc(a.pn)}">Create a template</button>`):
+  `${key(t.name)!==key(a.pn)?`<p class="dim sm">Using the ${esc(t.name)} template, as you confirmed.</p><button class="b" data-a="unalias">Stop using it</button>`:''}
+  ${uses(t.text,'purityCert')?`<label>Purity certificate number<input id="cert" value="${esc(S.cert)}" autocomplete="off" placeholder="From today's gas batch"></label>`:''}
+  ${uses(t.text,'maskExpiry')?`<label>Mask expiry<input id="mask" type="date" value="${esc(a.mask)}"></label>`:''}
+  <label class="tick"><input type="checkbox" id="cmm" ${S.cmm[t.name]===today()?'checked':''}><span>I checked today that this is the current revision: <b>${esc(refOf(t.text)||'the manual named in the template')}</b></span></label>`);
+  drawRes();
+}
+function drawRes(){
+  const a=cur(),r=release(a),good=!r.stop.length;
+  const ready=S.assets.filter(x=>!release(x).stop.length);
+  $('#res').innerHTML=`<div class="dates"><div><span>Made</span><b>${fm(a.dom)||'Missing'}</b></div><div><span>Last HST</span><b>${fm(a.hst)||'Missing'}</b></div><div><span>Next HST</span><b>${fm(r.next)||'Unknown'}</b></div><div><span>Life limit</span><b>${fm(r.end)||'Unknown'}</b></div><div><span>Next maintenance</span><b>${r.due==null?'Unknown':'01/'+fm(r.due)}</b></div></div>
+  <ul class="why">${why(r.stop)}${why(r.warn,'w1')}${good?why(['All checks passed. Read the comment against the cylinder before you use it.'],'o1'):''}</ul>
+  ${r.t.none?'':`<pre class="out">${comment(a,1)}</pre>`}
+  <div class="row"><button class="b p" data-a="copy" ${good?'':'disabled'}>${ic('copy')}Copy comment</button><button class="b" data-a="copyall" ${ready.length?'':'disabled'}>Copy all that pass (${ready.length})</button></div>`;
+}
+
+const SLOT=[['label','Unserviceable label'],['cyl','Cylinder picture'],['maker','Manufacturer label']];
+const REQ=[['title','finding title'],['date','inspection date'],['staff','staff name'],['no','staff number'],['wo','work order'],['pn','part number'],['sn','serial number'],['reason','reason for removal']];
+const plain=h=>{const d=new DOMParser().parseFromString(h||'','text/html');return d.body.textContent.trim()};
+const missing=r=>[...REQ.filter(([k])=>!String(r[k]||'').trim()).map(x=>x[1]),...(plain(r.remarks)?[]:['remarks']),...SLOT.filter(([k])=>!r.ph[k]).map(x=>x[1].toLowerCase()+' photo')];
+const FIELDS=[['title','Finding title','full'],['date','Date of inspection','','date'],['time','Time','','time'],['staff','Raised by'],['no','Staff number'],['wo','Work order'],['role','Role','','role'],['ac','Aircraft type'],['reg','Registration'],['comp','Component'],['dom','Date of manufacture'],['pn','Part number'],['sn','Serial number'],['vendor','Vendor or manufacturer','full'],['reason','Reason for removal','full']];
+const ROLES=['','Mechanic','Licensed technician','Workshop technician','Supervisor','Shop engineer'];
+function vReports(){
+  const r=rep();
+  if(!r){
+    head('Shop reports','An open finding blocks the release comment for that cylinder until you close it.',`<button class="b p" data-a="newrep">${ic('plus')}New report</button>`);
+    $('#main').innerHTML=S.reports.map(r=>{const m=missing(r).length;return`<article class="cyl"><div class="id"><b>${esc(r.sn||'No S/N')}</b><span class="dim sm">${esc(r.pn||'No P/N')}</span></div><div class="t id"><b>${esc(r.title||'Untitled finding')}</b><span class="dim sm">${dmy(r.date)}${r.wo?', W/O '+esc(r.wo):''}</span></div><div class="st8"><span class="chip ${r.closed?'ok':'stop'}">${r.closed?'Closed':'Open finding'}</span><span>${m?m+(m===1?' item':' items')+' missing':'Complete'}</span></div><div class="do"><button class="b" data-a="openrep" data-id="${r.id}">Open</button><button class="b i x" data-a="delrep" data-id="${r.id}" title="Delete report" aria-label="Delete report">${ic('bin')}</button></div></article>`}).join('')||'<div class="empty"><h2>No reports yet</h2><p class="dim">Start one here, or from a cylinder so its details are filled in.</p></div>';return}
+  head(r.title||'New finding','Changes save as you type.',`<button class="b" data-a="reps">All reports</button><button class="b p" data-a="pdf">${ic('down')}Save PDF</button>`);
+  $('#main').innerHTML=`<div class="two"><div class="stack"><section class="card stack"><h2>Details</h2><div class="g2">${FIELDS.map(([k,l,c,t])=>`<label class="${c||''}">${l}${t==='role'?`<select id="r-${k}" data-r="${k}">${ROLES.map(o=>`<option ${o===r.role?'selected':''} value="${o}">${o||'Choose'}</option>`).join('')}</select>`:`<input id="r-${k}" data-r="${k}" type="${t||'text'}" value="${esc(r[k])}">`}</label>`).join('')}</div></section>
+  <section class="card stack"><h2>Photos</h2><div class="g2" id="photos"></div><div><button class="b" data-a="addph">${ic('plus')}Add another photo</button></div></section>
+  <section class="card stack"><h2 id="rl">Remarks</h2><div class="row">${[['bold','Bold'],['italic','Italic'],['insertUnorderedList','Bullets'],['insertOrderedList','Numbers']].map(([k,l])=>`<button class="b" type="button" data-fmt="${k}">${l}</button>`).join('')}</div><div class="rich" id="rem" contenteditable="true" role="textbox" aria-multiline="true" aria-labelledby="rl">${clean(r.remarks)}</div><label class="tick"><input type="checkbox" id="closed" ${r.closed?'checked':''}><span>This finding is closed</span></label></section></div>
+  <div class="stack"><p id="miss" class="sm"></p><div class="sheet"><div id="sheet"></div></div></div></div>`;
+  drawPhotos();drawSheet();
+}
+const allPh=r=>[...SLOT.map(([k,l])=>({k,l,src:r.ph[k]})),...r.extra.map(e=>({k:e.id,l:e.title,src:e.src,x:1}))];
+function drawPhotos(){
+  $('#photos').innerHTML=allPh(rep()).map(p=>`<div class="ph">${p.x?`<label>Photo title<input id="pt-${p.k}" data-pt="${p.k}" value="${esc(p.l)}"></label>`:`<b>${p.l}</b>`}${p.src?`<img src="${esc(p.src)}" alt="${esc(p.l)}">`:`<div class="no">${ic('cam')}</div>`}<div class="row"><label class="b">${p.src?'Replace':'Add photo'}<input class="fi" type="file" accept="image/*" data-file="${p.k}"></label>${p.src?`<button class="b i" data-a="rot" data-k="${p.k}" title="Rotate" aria-label="Rotate photo">${ic('rot')}</button>`:''}${p.src||p.x?`<button class="b i x" data-a="rmph" data-k="${p.k}" title="Remove" aria-label="Remove photo">${ic('bin')}</button>`:''}</div></div>`).join('');
+}
+/* Only simple formatting tags survive; everything else becomes plain text */
+function clean(h){
+  const ok={B:'strong',STRONG:'strong',I:'em',EM:'em',UL:'ul',OL:'ol',LI:'li',BR:'br'};
+  const go=n=>n.nodeType===3?esc(n.textContent):n.nodeType!==1||/^(SCRIPT|STYLE)$/.test(n.tagName)?'':(c=>ok[n.tagName]==='br'?'<br>':ok[n.tagName]?`<${ok[n.tagName]}>${c}</${ok[n.tagName]}>`:/^(DIV|P)$/.test(n.tagName)?'<br>'+c:c)([...n.childNodes].map(go).join(''));
+  return[...new DOMParser().parseFromString(h||'','text/html').body.childNodes].map(go).join('').replace(/^<br>/,'');
+}
+const NOTE=['This document is uncontrolled and intended to supplement workshop inspection & findings.','Incident/Event qualifying for reporting should be done on ESR through SID.','Technical queries & clarifications should be done raising EER to ETS.'];
+const cells=r=>[['Date of inspection',dmy(r.date)],['Date of manufacture',r.dom],['Time',r.time],['Raised by',r.staff],['Staff number',r.no],['Work order',r.wo],['Role',r.role],['Registration',r.reg],['Aircraft type',r.ac],['Part number',r.pn],['Component',r.comp],['Reason for removal',r.reason],['Serial number',r.sn],['Vendor or manufacturer',r.vendor]];
+function drawSheet(){
+  const r=rep(),m=missing(r);
+  $('#miss').innerHTML=m.length?`<b class="warn">Draft.</b> Still missing: ${esc(m.join(', '))}.`:'<b class="ok">Complete.</b> Nothing is missing.';
+  $('#sheet').innerHTML=`<div class="sh"><h3>Cabin-safety workshop inspection &amp; findings${m.length?' (draft)':''}</h3><div><b>Note</b><ol>${NOTE.map(n=>`<li>${esc(n)}</li>`).join('')}</ol></div></div><div class="st">${esc(r.title||'Finding title')}</div><div class="sg">${cells(r).map(([l,v])=>`<div>${l}</div><div>${esc(v)}</div>`).join('')}</div>${allPh(r).some(p=>p.src)?`<div class="st">Photographs</div><div class="sp">${allPh(r).filter(p=>p.src).map(p=>`<figure><figcaption>${esc(p.l)}</figcaption><img src="${esc(p.src)}" alt=""></figure>`).join('')}</div>`:''}<div class="st">Originator remarks / summary</div><div class="sr">${clean(r.remarks)}</div>`;
+}
+
+function vTemplates(){
+  if(!S.tpl[S.tp])S.tp=Object.keys(S.tpl)[0];const t=S.tpl[S.tp];
+  head('Templates','One wording per part number. A part number without one gets no comment.',`<label class="b">${ic('up')}Load backup<input class="fi" type="file" id="tplin" accept=".json"></label><button class="b" data-a="tplout">${ic('down')}Save backup</button>`);
+  $('#main').innerHTML=`<div class="two" style="--x:1"><div class="card stack"><h2>Part numbers</h2><div class="pn">${Object.keys(S.tpl).sort().map(k=>`<button data-a="tpl" data-k="${esc(k)}" aria-pressed="${k===S.tp}">${esc(k)}</button>`).join('')}</div><div class="row" style="flex-wrap:nowrap"><input id="tnew" placeholder="New part number" aria-label="New part number"><button class="b" data-a="addtpl">Add</button></div><p class="dim sm">Templates stay in this browser. Use a backup file to move them to another computer.</p></div>
+  ${t?`<div class="card stack"><h2>${esc(S.tp)}</h2><div class="g2"><label>Life limit, years<input id="tlife" type="number" min="1" max="50" value="${t.life}"></label><label>HST interval, years<input id="thst" type="number" min="1" max="20" value="${t.hst}"></label></div><p class="dim sm">The old app used 15 and 5 years for every part. Check them against each manual.</p><label>Comment wording<textarea id="ttext" rows="14" spellcheck="false">${esc(t.text)}</textarea></label><div class="stack t8"><h3>Insert a value</h3><div class="row">${[['dom','Made'],['hst','Last HST'],['nextHst','Next HST'],['lifeExpiry','Life limit'],['nextMaintenanceDue','Next maintenance'],['purityCert','Purity certificate'],['maskExpiry','Mask expiry']].map(([k,l])=>`<button class="b" data-a="tok" data-k="${k}">${l}</button>`).join('')}</div></div><div>${BUILT[S.tp]?'<button class="b" data-a="tplreset">Restore original wording</button>':'<button class="b x" data-a="tpldel">Delete template</button>'}</div></div>`:''}</div>`;
+}
+/* ---------- Header and footer ---------- */
+const TITLE=k=>VIEWS.find(v=>v[0]===k)[1];
+function drawTop(){
+  const n=S.assets.filter(a=>check(a).s==='stop').length;
+  $('#who').innerHTML=`<span class="av">${esc(ini(S.user.name))}</span><span>${esc(S.user.name)}<small>${esc(S.user.role)}</small></span>${ic('chev')}`;
+  $('#who').setAttribute('aria-label','Account menu for '+S.user.name);
+  $('#bell').innerHTML=ic('bell')+(n?`<em>${n>99?'99+':n}</em>`:'');$('#bell').setAttribute('aria-label',n?`Alerts, ${n} blocked`:'Alerts');
+}
+function drawFoot(){
+  if(!S.user)return;const l=S.log[0];
+  $('#foot').innerHTML=`<div class="f1"><div><span class="logo">ENG360</span><p>Cylinder register, release comments and shop reports for the cabin-safety workshop.</p></div>
+  <div><h2>Sections</h2><ul>${VIEWS.map(([k,t])=>`<li><button data-a="go" data-k="${k}">${t}</button></li>`).join('')}</ul></div>
+  <div><h2>Quick actions</h2><ul><li><button data-a="newrep">New shop report</button></li><li><button data-a="edit">Add a cylinder</button></li><li><button data-a="import">Import a list</button></li><li><button data-a="tplout">Back up templates</button></li></ul></div>
+  <div><h2>Your records</h2><dl><div><dt>Cylinders</dt><dd>${S.assets.length}</dd></div><div><dt>Shop reports</dt><dd>${S.reports.length}</dd></div><div><dt>Last action</dt><dd>${l?when(l.t):'None yet'}</dd></div><div><dt>Kept in</dt><dd>This browser only</dd></div></dl></div></div>
+  <div class="f2"><p>Comments are a drafting aid. The approved manual always takes priority.</p><p>ENG360 version 2.1</p></div>`;
+}
+let popK=null;
+function closePop(){popK=null;$('#pop').hidden=true;$$('[data-a=pop]').forEach(b=>b.setAttribute('aria-expanded','false'))}
+function openPop(k){
+  if(popK===k)return closePop();closePop();popK=k;
+  const it=(a,i,t,x='')=>`<button data-a="${a}" ${x}>${ic(i)}<span>${t}</span></button>`;let h='';
+  if(k==='new')h=it('newrep','reports','Shop report<small>Record a finding</small>')+it('edit','cylinders','Cylinder<small>Add one to the register</small>')+it('import','up','Import a list<small>Excel, CSV or paste</small>');
+  if(k==='me')h=`<h2>${esc(S.user.name)}</h2><p class="dim sm">${esc(S.user.role)}, staff number ${esc(S.user.no)}</p><hr>${it('go','activity','Activity log','data-k="activity"')}${it('out','out','Sign out')}`;
+  if(k==='bell'){const l=S.assets.map(a=>[a,check(a)]).filter(x=>x[1].s!=='ok').sort((x,y)=>(x[1].s==='stop'?0:1)-(y[1].s==='stop'?0:1)||(x[1].due??-1)-(y[1].due??-1));
+    h=`<h2>Alerts</h2>${l.slice(0,5).map(([a,c])=>`<button data-a="rel" data-id="${a.id}">${ic(c.s==='stop'?'no':'activity')}<span>${esc(a.sn)}<small>${esc(c.stop[0]||c.warn[0])}</small></span></button>`).join('')||'<p class="dim">Nothing is blocked or due soon.</p>'}${l.length>5?`<hr><button class="all" data-a="alerts">See all ${l.length} on the register</button>`:''}`}
+  $('#pop').innerHTML=h;$('#pop').hidden=false;$(`[data-a=pop][data-k=${k}]`).setAttribute('aria-expanded','true');
+}
+function hits(){
+  const q=key($('#gq').value),b=$('#sr');if(!q){b.hidden=true;return}
+  const l=S.assets.filter(a=>key(a.sn+a.pn).includes(q)||key(a.pn+a.sn).includes(q)),r=S.reports.filter(r=>key(r.title+r.wo+r.sn).includes(q)).slice(0,3);
+  b.innerHTML=(l.slice(0,5).map(a=>`<button type="button" data-a="rel" data-id="${a.id}">${ic('cylinders')}<span>${esc(a.sn)}<small>${esc(a.pn)}</small></span>${chip(check(a).s)}</button>`).join('')+r.map(r=>`<button type="button" data-a="openrep" data-id="${r.id}">${ic('reports')}<span>${esc(r.title||'Untitled finding')}<small>${esc(r.sn||'No S/N')}${r.wo?', W/O '+esc(r.wo):''}</small></span></button>`).join(''))||'<p class="dim" style="padding-top:10px">No cylinder or report matches.</p>';
+  if(l.length>5)b.innerHTML+=`<hr><button class="all">See all ${l.length} cylinders</button>`;b.hidden=false;
+}
+const endFind=()=>{$('#sr').hidden=true;$('.top').classList.remove('find-on')};
+document.addEventListener('click',e=>{const t=e.target;if(!t.closest('[data-a=pop]')&&!(t.closest('#pop')&&!t.closest('button')))closePop();if(!t.closest('#gform')&&!t.closest('[data-a=find]'))endFind();else if(t.closest('#sr [data-a]')){$('#gq').value='';endFind()}});
+document.addEventListener('keydown',e=>{
+  if(e.key==='Escape'){const b=popK&&$(`[data-a=pop][data-k=${popK}]`);closePop();endFind();b&&b.focus()}
+  if(e.key==='/'&&S?.user&&!/INPUT|TEXTAREA|SELECT/.test(e.target.tagName)&&!e.target.isContentEditable&&!$('#dlg').open){e.preventDefault();$('.top').classList.add('find-on');$('#gq').focus()}
+  if(/^Arrow(Up|Down)$/.test(e.key)){const box=e.target.closest('#gform')?$('#sr'):popK?$('#pop'):null;if(!box||box.hidden)return;const l=$$('button',box);if(!l.length)return;e.preventDefault();const i=l.indexOf(document.activeElement);l[(i+(e.key==='ArrowDown'?1:i<0?0:-1)+l.length)%l.length].focus()}
+});
+
+/* ---------- People, activity, overview ---------- */
+const log=x=>{S.log.unshift({t:Date.now(),w:S.user?.name||'',x});S.log.length=Math.min(S.log.length,1000);drawFoot();save()};
+const when=t=>{const d=new Date(t),s=d.getFullYear()+'-'+p2(d.getMonth()+1)+'-'+p2(d.getDate());return(s===today()?'Today':dmy(s))+' '+p2(d.getHours())+':'+p2(d.getMinutes())};
+const ini=n=>n.trim().split(/\s+/).map(x=>x[0]).slice(0,2).join('').toUpperCase();
+function vLogin(){
+  const ps=S.people;
+  $('#lform').innerHTML=`<span class="logo">ENG360</span><h1>Cylinder workshop</h1><p class="dim">Sign in with your staff details. They go on your reports and in the activity log.</p>
+  ${ps.length?`<div class="stack t8">${ps.slice(0,3).map((p,i)=>`<button class="b" type="button" data-a="as" data-k="${i}" style="justify-content:flex-start"><span class="av">${esc(ini(p.name))}</span>Continue as ${esc(p.name)}</button>`).join('')}</div><h3>Or someone else</h3>`:''}
+  <label>Full name<input id="l-name" required autocomplete="name"></label><label>Staff number<input id="l-no" required autocomplete="off"></label><label>Role<select id="l-role">${ROLES.slice(1).map(r=>`<option>${r}</option>`).join('')}</select></label>
+  <button class="b p">Sign in</button><p class="dim sm">There is no password yet, so this identifies you but does not lock the app.</p>`;
+}
+const signIn=u=>{S.user=u;S.people=[u,...S.people.filter(p=>key(p.no)!==key(u.no))].slice(0,20);S.view='overview';log('Signed in');draw();scrollTo(0,0)};
+const drawLog=l=>l.map(e=>`<div class="li"><span>${esc(e.x)}</span><span class="dim">${when(e.t)}</span><span class="dim">${esc(e.w)}</span></div>`).join('')||'<p class="dim">Nothing recorded yet.</p>';
+function vOverview(){
+  const cs=S.assets.map(a=>[a,check(a)]),bad=cs.filter(x=>x[1].s==='stop'),n=nowM(),open=S.reports.filter(r=>!r.closed),h=new Date().getHours();
+  $('#head').innerHTML='';
+  const late=cs.filter(([a,c])=>c.due!=null&&c.due<=n).length,m=[['Late',late,1],...Array.from({length:12},(_,i)=>[MON[(n+1+i)%12],cs.filter(([a,c])=>c.due===n+1+i).length])],mx=Math.max(1,...m.map(x=>x[1]));
+  const pass=S.assets.length-bad.length;
+  $('#main').innerHTML=`<div class="hero"><svg viewBox="0 0 1200 260" preserveAspectRatio="xMaxYMid slice" aria-hidden="true"><rect width="1200" height="420" fill="url(#gs)"/><use href="#c1" fill="#fff" opacity=".35" transform="translate(640 170)"/><use href="#plane" transform="translate(560 38) rotate(3) scale(.52)"/><use href="#c1" fill="#fff" opacity=".8" transform="translate(760 205)"/><path d="M0 0H760L560 260H0Z" fill="#00205b"/></svg><div><h2>Good ${h<12?'morning':h<17?'afternoon':'evening'}, ${esc(S.user.name.split(' ')[0])}</h2><p>${bad.length?`${bad.length} ${bad.length===1?'cylinder needs':'cylinders need'} attention before release.`:'No cylinder is blocked.'}</p></div></div>
+  <div class="mods">${[['cylinders','Cylinders',S.assets.length+' on the register'],['release','Release',pass+' within dates'],['reports','Shop reports',open.length+' open'],['templates','Templates',Object.keys(S.tpl).length+' part numbers']].map(([k,l,t])=>`<button data-a="go" data-k="${k}">${ic(k)}<b>${l}</b>${t}</button>`).join('')}</div>
+  <div class="duo"><section class="card stack"><h2>Maintenance due, next 12 months</h2><div class="cols">${m.map(([l,v,x])=>`<div class="${x?'late':''}"><span class="v">${v?`<b>${v}</b><i style="height:${v/mx*78}%"></i>`:''}</span><span class="l">${l[0].toUpperCase()+l.slice(1)}</span></div>`).join('')}</div>${S.assets.some(a=>a.sample)?'<p class="dim sm">Includes sample records.</p>':''}</section>
+  <section class="card"><div class="ti"><h2>Needs attention</h2>${bad.length>4?`<button class="b" data-a="blocked">See all ${bad.length}</button>`:''}</div>${bad.slice(0,4).map(([a,c])=>`<div class="li"><div><b>${esc(a.sn)}</b><br><span>${esc(c.stop[0])}</span></div><button class="b" data-a="rel" data-id="${a.id}" aria-label="Open ${esc(a.sn)}">Open</button></div>`).join('')||'<p class="dim" style="margin-top:12px">Every cylinder is within its dates.</p>'}</section>
+  <section class="card"><div class="ti"><h2>Open findings</h2><button class="b" data-a="newrep">${ic('plus')}New report</button></div>${open.slice(0,4).map(r=>`<div class="li"><div><b>${esc(r.title||'Untitled finding')}</b><br><span class="dim">${esc(r.sn||'No S/N')}, ${dmy(r.date)}</span></div><button class="b" data-a="openrep" data-id="${r.id}">Open</button></div>`).join('')||'<p class="dim" style="margin-top:12px">No open findings.</p>'}</section>
+  <section class="card"><div class="ti"><h2>Recent activity</h2><button class="b" data-a="go" data-k="activity">See all</button></div>${drawLog(S.log.slice(0,4))}</section></div>`;
+}
+function vActivity(){head('Activity','Who did what on this device. The last 1,000 actions are kept.');$('#main').innerHTML=`<section class="card">${drawLog(S.log.slice(0,300))}</section>`}
+
+function draw(){
+  document.body.classList.toggle('lg',!S.user);if(!S.user){vLogin();save();return}
+  drawTop();
+  $('#nav').innerHTML=VIEWS.map(([k,l])=>`<button data-a="go" data-k="${k}" ${S.view===k?'aria-current="page"':''}>${ic(k)}${l}</button>`).join('');
+  ({overview:vOverview,activity:vActivity,cylinders:vCylinders,release:vRelease,reports:vReports,templates:vTemplates})[S.view]();drawFoot();save();
+}
+const go=v=>{S.view=v;draw();scrollTo(0,0)};
+let tt;
+function toast(m,undo){clearTimeout(tt);const e=$('#toast');e.textContent=m;if(undo){const b=document.createElement('button');b.textContent='Undo';b.onclick=()=>{undo();e.hidden=true;draw()};e.append(b)}e.hidden=false;tt=setTimeout(()=>e.hidden=true,undo?8000:3500)}
+async function copy(t,m){try{await navigator.clipboard.writeText(t);toast(m);log(m)}catch{toast('Copy was blocked. Select the text and copy it yourself.')}}
+async function saveFile(filename,data){
+  const cl=window.claude;
+  if(cl?.use){const d=await cl.use('downloads');if(!d)return toast('Saving files is not available in this view.');
+    try{await d.save({filename,data});toast('Saved '+filename);log('Saved '+filename)}catch(e){if(e?.code!=='declined')toast('The file could not be saved here. Open the page in a browser and try again.')}return}
+  const u=URL.createObjectURL(data),l=document.createElement('a');l.href=u;l.download=filename;l.click();setTimeout(()=>URL.revokeObjectURL(u),2e4);toast('Saved '+filename);log('Saved '+filename);
+}
+
+/* ---------- Import ---------- */
+function rowsOf(text){
+  const d=text.split('\n')[0].includes('\t')?'\t':text.split('\n')[0].includes(';')?';':',',out=[];let row=[],c='',q=0;
+  for(let i=0;i<text.length;i++){const ch=text[i];if(q){if(ch==='"'){if(text[i+1]==='"'){c+='"';i++}else q=0}else c+=ch}else if(ch==='"'&&!c)q=1;else if(ch===d){row.push(c);c=''}else if(ch==='\n'){row.push(c);out.push(row);row=[];c=''}else if(ch!=='\r')c+=ch}
+  row.push(c);out.push(row);return out.filter(r=>r.some(x=>String(x).trim()));
+}
+const HEAD={pn:['PARTNUMBER','PARTNO','PART','PN'],sn:['SERIALNUMBER','SERIALNO','SERIAL','SN'],dom:['DOM','DATEOFMANUFACTURE','DMF','MANUFACTUREDATE'],hst:['HST','LASTHST','LASTHSTDATE','HSTDATE']};
+function readRows(rows,order){
+  const h=(rows[0]||[]).map(key),ix={};for(const k in HEAD)ix[k]=h.findIndex(x=>HEAD[k].includes(x));
+  const lack=Object.keys(ix).filter(k=>ix[k]<0);if(lack.length)return{err:'Missing column: '+lack.map(k=>({pn:'Part number',sn:'Serial number',dom:'DOM',hst:'HST'}[k])).join(', ')+'. Put the headers in the first row.'};
+  let amb=0,bad=0;const as=[];
+  for(const r of rows.slice(1)){const pn=String(r[ix.pn]??'').trim(),sn=String(r[ix.sn]??'').trim();if(!pn&&!sn)continue;const d=parseM(r[ix.dom],order),t=parseM(r[ix.hst],order);if(d?.amb||t?.amb)amb++;if(!d||!t)bad++;as.push({id:uid(),pn,sn,dom:d?.m,hst:t?.m,mask:''})}
+  return{as,amb,bad};
+}
+/* If any date in the file can only be one order, use that order for the rest */
+function guess(rows){let d=0,m=0;for(const r of rows.slice(1))for(const v of r){const x=typeof v==='string'&&v.trim().match(/^(\d{1,2})[\/.-](\d{1,2})[\/.-]\d{2,4}$/);if(x){if(+x[1]>12)d++;if(+x[2]>12)m++}}return d&&!m?'DMY':m&&!d?'MDY':null}
+let imp=null;
+function dImport(){
+  imp={rows:null,order:S.order};
+  $('#dlg').innerHTML=`<div class="stack"><h2>Import cylinders</h2><p class="dim">Columns needed: part number, serial number, DOM, HST. The file is read in your browser and is not uploaded.</p><label class="b">Choose Excel or CSV<input type="file" class="fi" id="ifile" accept=".xlsx,.xls,.csv,.txt"></label><label>Or paste from Excel<textarea id="itext" rows="4" spellcheck="false"></textarea></label><label>Dates with slashes are<select id="iorder"><option value="DMY">Day / month / year</option><option value="MDY">Month / day / year</option></select></label><div id="isum"></div><label class="tick"><input type="checkbox" id="irep"><span>Replace the whole list instead of updating it</span></label><div class="row"><button class="b p" data-a="doimport" id="igo" disabled>Import</button><button class="b" data-a="close">Cancel</button></div></div>`;
+  $('#iorder').value=imp.order;$('#dlg').showModal();
+}
+function impRows(rows){imp.rows=rows;const g=guess(rows);if(g){imp.order=g;$('#iorder').value=g}impSum()}
+function impSum(){
+  const r=imp.rows?readRows(imp.rows,imp.order):null;imp.r=r;$('#igo').disabled=!r?.as?.length;
+  $('#isum').innerHTML=!r?'':r.err?`<p class="stop">${esc(r.err)}</p>`:`<p><b>${r.as.length} cylinders found.</b>${r.bad?` <span class="stop">${r.bad} have a date that can't be read and will be blocked.</span>`:''}</p>${r.amb?`<p class="warn">${r.amb} have dates like 03/11/2023 that can be read two ways. Check the date order above.</p>`:''}${r.as.length?`<p class="dim">First row: S/N ${esc(r.as[0].sn)}, DOM ${fm(r.as[0].dom)||'unreadable'}, HST ${fm(r.as[0].hst)||'unreadable'}</p>`:''}`;
+}
+const needXlsx=()=>window.XLSX?Promise.resolve():new Promise((r,j)=>{const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js';s.onload=r;s.onerror=j;document.head.append(s)});
+async function readFile(f){
+  try{if(/\.(csv|txt)$/i.test(f.name))return impRows(rowsOf(await f.text()));
+    $('#isum').textContent='Reading the workbook.';await needXlsx();const wb=XLSX.read(await f.arrayBuffer(),{type:'array'});impRows(XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]],{header:1,raw:true,defval:''}))}
+  catch{$('#isum').innerHTML='<p class="stop">That file could not be read. Save it as CSV and try again.</p>'}
+}
+function dEdit(id){
+  const a=S.assets.find(x=>x.id===id)||{pn:'',sn:''},ym=m=>m==null?'':Math.floor(m/12)+'-'+p2(m%12+1);
+  $('#dlg').innerHTML=`<form class="stack" id="eform" data-id="${id||''}"><h2>${id?'Edit cylinder':'Add a cylinder'}</h2><div class="g2"><label>Part number<input id="e-pn" required value="${esc(a.pn)}"></label><label>Serial number<input id="e-sn" required value="${esc(a.sn)}"></label><label>Made, MM/YYYY<input id="e-dom" required inputmode="numeric" placeholder="12/2024" value="${fm(a.dom)}"></label><label>Last HST, MM/YYYY<input id="e-hst" required inputmode="numeric" placeholder="12/2024" value="${fm(a.hst)}"></label></div><p id="eerr" class="stop"></p><div class="row"><button class="b p">Save</button><button class="b" type="button" data-a="close">Cancel</button>${id?`<button class="b x" type="button" data-a="delcyl" data-id="${id}">Delete</button>`:''}</div></form>`;
+  $('#dlg').showModal();
+}
+
+/* ---------- Photos ---------- */
+const img=src=>new Promise((r,j)=>{const i=new Image;i.onload=()=>r(i);i.onerror=j;i.src=src});
+async function shrink(src,turn){const i=await img(src),k=Math.min(1,1400/Math.max(i.naturalWidth,i.naturalHeight)),w=Math.round(i.naturalWidth*k),h=Math.round(i.naturalHeight*k),c=document.createElement('canvas');c.width=turn?h:w;c.height=turn?w:h;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);if(turn){x.translate(h,0);x.rotate(Math.PI/2)}x.drawImage(i,0,0,w,h);return c.toDataURL('image/jpeg',.84)}
+const setPh=(r,k,v)=>{const e=r.extra.find(x=>x.id===k);if(e)e.src=v;else r.ph[k]=v};
+const getPh=(r,k)=>r.extra.find(x=>x.id===k)?.src||r.ph[k];
+
+/* ---------- PDF: real text, photos never cut across pages ---------- */
+async function pdf(r){
+  if(!window.jspdf)return toast('The PDF library has not loaded. Check your connection and try again.');
+  const d=new jspdf.jsPDF({unit:'mm',format:'a4',compress:true}),L=10,W=190,B=283;let y=10,odd=0;
+  const tx=s=>String(s??'').replace(/[–—]/g,'-').replace(/[‘’]/g,"'").replace(/[“”]/g,'"').replace(/•/g,'-').replace(/\u00a0/g,' ').replace(/[^\x20-\xff]/g,()=>{odd=1;return'?'});
+  const fnt=(z,s='normal')=>{d.setFontSize(z);d.setFont('helvetica',s)};
+  const room=h=>{if(y+h>B){d.addPage();y=12}};
+  const bar=t=>{fnt(12,'bold');const l=d.splitTextToSize(tx(t),W-8),h=l.length*5+3.5;room(h+12);d.setFillColor(181,219,241);d.setDrawColor(79,151,198);d.setLineWidth(.4);d.rect(L,y,W,h,'FD');d.setTextColor(8,8,8);d.text(l,L+W/2,y+5.4,{align:'center'});y+=h};
+  const m=missing(r);
+  d.setFillColor(0,32,91);d.rect(L,y,122,46,'F');d.setTextColor(255,255,255);fnt(23,'bold');d.text(['Cabin-Safety','Workshop Inspection','& Findings'],L+7,y+14);
+  if(m.length){fnt(10,'bold');d.text('DRAFT',L+115,y+7,{align:'right'})}
+  d.setDrawColor(79,151,198);d.setLineWidth(.4);d.rect(L+122,y,68,46);d.setTextColor(8,8,8);fnt(12,'bold');d.text('Note:',L+125,y+6);fnt(8.5);let ny=y+11;NOTE.forEach((n,i)=>{const l=d.splitTextToSize(`${i+1}. ${n}`,62);d.text(l,L+125,ny);ny+=l.length*3.7+1.4});y+=49;
+  bar(r.title||'Untitled finding');
+  const cs=cells(r),cw=[40,55,42,53];
+  for(let i=0;i<cs.length;i+=2){const c=[cs[i][0],cs[i][1],cs[i+1][0],cs[i+1][1]].map((t,k)=>{fnt(10.5,k%2?'normal':'bold');return d.splitTextToSize(tx(t),cw[k]-4)}),h=Math.max(...c.map(l=>l.length))*4.6+3.6;room(h);let x=L;c.forEach((l,k)=>{d.setFillColor(238,245,250);d.rect(x,y,cw[k],h,k%2?'S':'FD');fnt(10.5,k%2?'normal':'bold');d.text(l,x+2,y+5.3);x+=cw[k]});y+=h}
+  y+=4;const ps=allPh(r).filter(p=>p.src);
+  if(ps.length){room(80);bar('Photographs');y+=3;for(let i=0;i<ps.length;i+=2){room(70);for(let j=0;j<2&&ps[i+j];j++){const p=ps[i+j],x=L+j*96.5,w=93.5;d.setFillColor(181,219,241);d.rect(x,y,w,7,'FD');fnt(10,'bold');d.text(d.splitTextToSize(tx(p.l),w-4)[0]||'',x+w/2,y+4.9,{align:'center'});d.rect(x,y+7,w,60);const g=await img(p.src),k=Math.min((w-2)/g.naturalWidth,58/g.naturalHeight),iw=g.naturalWidth*k,ih=g.naturalHeight*k;d.addImage(p.src,'JPEG',x+(w-iw)/2,y+7+(60-ih)/2,iw,ih)}y+=70}}
+  y+=1;bar('Originator remarks / summary');y+=6;
+  const line=(runs,pre,ind)=>{let x=L+ind;const x0=x,mx=L+W-3;room(6);if(pre){fnt(11);d.text(pre,x0-6,y)}for(const[t,s]of runs){fnt(11,s);for(const w of tx(t).split(/(\s+)/)){if(!w)continue;const ww=d.getTextWidth(w);if(x+ww>mx&&x>x0&&w.trim()){y+=5.2;room(6);x=x0;fnt(11,s)}if(!w.trim()&&x===x0)continue;d.text(w,x,y);x+=ww}}y+=5.8};
+  const body=new DOMParser().parseFromString(clean(r.remarks),'text/html').body;let buf=[];const flush=()=>{if(buf.length)line(buf,'',3);buf=[]};
+  const sty=(b,i)=>b&&i?'bolditalic':b?'bold':i?'italic':'normal';
+  const walk=(n,b,i,out,ind)=>{for(const c of n.childNodes){if(c.nodeType===3){if(c.textContent)out.push([c.textContent.replace(/\n/g,' '),sty(b,i)])}else if(c.tagName==='BR'){if(out===buf)flush()}else if(/^(UL|OL)$/.test(c.tagName)){if(out===buf)flush();list(c,b,i,ind)}else walk(c,b||c.tagName==='STRONG',i||c.tagName==='EM',out,ind)}};
+  const list=(n,b,i,ind)=>{let k=0;for(const li of n.children){k++;const o=[];const subs=[];for(const c of[...li.childNodes]){if(/^(UL|OL)$/.test(c.tagName)){subs.push(c);c.remove()}}walk(li,b,i,o,ind);line(o,n.tagName==='OL'?k+'.':'-',ind+9);subs.forEach(s=>list(s,b,i,ind+6))}};
+  walk(body,false,false,buf,0);flush();
+  const np=d.getNumberOfPages();for(let i=1;i<=np;i++){d.setPage(i);fnt(8.5);d.setTextColor(80,80,80);d.text(tx(`P/N ${r.pn||'-'}   S/N ${r.sn||'-'}   W/O ${r.wo||'-'}`),L,291);d.text(`Page ${i} of ${np}`,L+W,291,{align:'right'})}
+  await saveFile(`Shop-Report-${key(r.sn)||'no-serial'}${m.length?'-DRAFT':''}.pdf`,d.output('blob'));
+  if(odd)setTimeout(()=>toast('Some characters could not be printed and show as ? in the PDF.'),3600);
+}
+
+/* ---------- Actions ---------- */
+const ACT={
+  as:e=>signIn(S.people[+e.k]),blocked:()=>{S.f='stop';S.q='';go('cylinders')},
+  pop:e=>openPop(e.k),find:()=>{const on=$('.top').classList.toggle('find-on');if(on)$('#gq').focus()},alerts:()=>{S.f='all';S.q='';go('cylinders')},
+  out:()=>{log('Signed out');S.user=null;draw();scrollTo(0,0)},
+  go:e=>{if(e.k==='reports')S.rep=null;go(e.k)},filter:e=>{S.f=e.k;draw()},import:dImport,edit:e=>dEdit(e.id),close:()=>$('#dlg').close(),
+  rel:e=>{S.sel=e.id;go('release')},
+  newrep:e=>{const a=S.assets.find(x=>x.id===e.id),l=S.user,d=new Date;const r={id:uid(),title:'',date:today(),time:p2(d.getHours())+':'+p2(d.getMinutes()),staff:l.name,no:l.no||'',wo:'',role:l.role||'',ac:'',reg:'',comp:a?'Oxygen cylinder':'',dom:fm(a?.dom),pn:a?.pn||'',sn:a?.sn||'',vendor:'',reason:'',remarks:'',ph:{},extra:[],closed:false};S.reports.unshift(r);S.rep=r.id;log('Started a report'+(r.sn?' for S/N '+r.sn:''));go('reports')},
+  openrep:e=>{S.rep=e.id;go('reports')},reps:()=>{S.rep=null;go('reports')},
+  delrep:e=>{const i=S.reports.findIndex(r=>r.id===e.id),r=S.reports.splice(i,1)[0];log('Deleted report '+(r.title||'untitled'));draw();toast('Report deleted',()=>S.reports.splice(i,0,r))},
+  pdf:()=>pdf(rep()),addph:()=>{rep().extra.push({id:uid(),title:'Additional picture',src:''});drawPhotos();save()},
+  rmph:e=>{const r=rep(),i=r.extra.findIndex(x=>x.id===e.k);if(i>=0){const x=r.extra.splice(i,1)[0];toast('Photo removed',()=>r.extra.splice(i,0,x))}else{const x=r.ph[e.k];r.ph[e.k]='';toast('Photo removed',()=>r.ph[e.k]=x)}drawPhotos();drawSheet();save()},
+  rot:async e=>{const r=rep();setPh(r,e.k,await shrink(getPh(r,e.k),1));drawPhotos();drawSheet();save()},
+  delcyl:e=>{const i=S.assets.findIndex(a=>a.id===e.id),a=S.assets.splice(i,1)[0];log('Deleted cylinder S/N '+a.sn);$('#dlg').close();draw();toast('Cylinder deleted',()=>S.assets.splice(i,0,a))},
+  alias:e=>{S.alias[key(cur().pn)]=e.k;log(`Confirmed the ${e.k} template for ${cur().pn}`);save();drawNeed()},unalias:()=>{delete S.alias[key(cur().pn)];save();drawNeed()},
+  copy:()=>{const a=cur();if(!release(a).stop.length)copy(comment(a),'Comment copied for S/N '+a.sn)},
+  copyall:()=>{const l=S.assets.filter(a=>!release(a).stop.length);copy(l.map(a=>`P/N ${a.pn} S/N ${a.sn}\n${comment(a)}`).join('\n\n'),l.length+' comments copied')},
+  addtpl:e=>{const n=(e.k||$('#tnew')?.value||'').trim();if(!n)return toast('Type a part number first');const old=Object.keys(S.tpl).find(k=>key(k)===key(n));if(!old)S.tpl[n]={text:newTpl(),life:15,hst:5};S.tp=old||n;go('templates');toast(old?'That part number already has a template':'Fill in the blanks (____) from the manual')},
+  tpl:e=>{S.tp=e.k;draw()},
+  tok:e=>{const t=$('#ttext');t.setRangeText('{{'+e.k+'}}',t.selectionStart,t.selectionEnd,'end');t.focus();S.tpl[S.tp].text=t.value;save()},
+  tplreset:()=>{const o=S.tpl[S.tp],k=S.tp;S.tpl[k]={text:BUILT[k],life:15,hst:5};draw();toast('Original wording restored',()=>S.tpl[k]=o)},
+  tpldel:()=>{const k=S.tp,o=S.tpl[k];delete S.tpl[k];draw();toast('Template deleted',()=>{S.tpl[k]=o;S.tp=k})},
+  tplout:()=>saveFile('eng360-templates.json',new Blob([JSON.stringify({eng360:1,tpl:S.tpl},null,1)],{type:'application/json'})),
+  doimport:()=>{const rows=imp.r?.as;if(!rows?.length)return;const old=S.assets,o={...S};S.order=imp.order;const base=$('#irep').checked?[]:S.assets.filter(a=>!a.sample),m=new Map(base.map(a=>[key(a.pn)+'|'+key(a.sn),a]));rows.forEach(a=>{const k=key(a.pn)+'|'+key(a.sn),p=m.get(k);m.set(k,p?{...a,id:p.id,mask:p.mask}:a)});S.assets=[...m.values()];S.f='all';S.q='';$('#dlg').close();log('Imported '+rows.length+' cylinders');go('cylinders');toast(rows.length+' cylinders imported',()=>{S.assets=old;S.sel=o.sel})}
+};
+document.addEventListener('click',e=>{const f=e.target.closest('[data-fmt]');if(f){$('#rem').focus();document.execCommand(f.dataset.fmt,false);rep().remarks=clean($('#rem').innerHTML);drawSheet();save();return}const b=e.target.closest('[data-a]');if(b){if(b.type!=='submit'||!b.form)e.preventDefault();ACT[b.dataset.a](b.dataset)}});
+document.addEventListener('mousedown',e=>{if(e.target.closest('[data-fmt]'))e.preventDefault()});
+document.addEventListener('input',e=>{const t=e.target,i=t.id;
+  if(i==='gq'){hits();return}
+  if(i==='q'){S.q=t.value;drawList()}
+  else if(i==='find'){const m=S.assets.filter(a=>key(a.sn)===key(t.value)&&key(t.value));$('#pick').innerHTML=m.length>1?`<p class="warn">This serial number is on ${m.length} part numbers. Pick one:</p><div class="row">${m.map(a=>`<button class="b" data-a="rel" data-id="${a.id}">${esc(a.pn)}</button>`).join('')}</div>`:t.value&&!m.length?'<p class="dim">No cylinder has this serial number yet.</p>':'';S.sel=m.length===1?m[0].id:null;drawNeed()}
+  else if(i==='cert'){S.cert=t.value;drawRes()}
+  else if(i==='mask'){cur().mask=t.value;drawRes()}
+  else if(i==='rem'){rep().remarks=clean(t.innerHTML);drawSheet()}
+  else if(t.dataset.r){rep()[t.dataset.r]=t.value;drawSheet()}
+  else if(t.dataset.pt){rep().extra.find(x=>x.id===t.dataset.pt).title=t.value;drawSheet()}
+  else if(i==='ttext')S.tpl[S.tp].text=t.value;
+  else if(i==='tlife'||i==='thst'){const n=+t.value;if(n>0)S.tpl[S.tp][i.slice(1)]=n}
+  else if(i==='itext')impRows(rowsOf(t.value));
+  else return;save()});
+document.addEventListener('change',async e=>{const t=e.target,i=t.id;
+  if(i==='cmm'){const n=calc(cur()).t.name;if(t.checked){S.cmm[n]=today();log('Confirmed current manual revision for '+n)}else delete S.cmm[n];drawRes();save()}
+  else if(i==='closed'){rep().closed=t.checked;log((t.checked?'Closed':'Reopened')+' finding: '+(rep().title||'untitled'))}
+  else if(i==='ttext'||i==='tlife'||i==='thst')log('Changed the '+S.tp+' template');
+  else if(i==='tp'){S.tp=t.value;draw()}
+  else if(i==='iorder'){imp.order=t.value;impSum()}
+  else if(i==='ifile'&&t.files[0])readFile(t.files[0]);
+  else if(i==='tplin'&&t.files[0]){try{const j=JSON.parse(await t.files[0].text());let n=0;for(const[k,v]of Object.entries(j.tpl))if(typeof v?.text==='string'){S.tpl[k]={text:v.text,life:+v.life||15,hst:+v.hst||5};n++}draw();toast(n+' templates loaded')}catch{toast('That is not an ENG360 template backup')}}
+  else if(t.dataset.file&&t.files[0]){const r=rep(),u=URL.createObjectURL(t.files[0]);try{setPh(r,t.dataset.file,await shrink(u));if(rep()===r){drawPhotos();drawSheet()}save()}catch{toast('That photo could not be read. Use JPG, PNG or WebP.')}URL.revokeObjectURL(u)}});
+document.addEventListener('submit',e=>{e.preventDefault();
+  if(e.target.id==='lform'){const v=k=>$('#l-'+k).value.trim();if(v('name')&&v('no'))signIn({name:v('name'),no:v('no'),role:v('role')});return}
+  if(e.target.id==='gform'){S.q=$('#gq').value;S.f='all';$('#gq').value='';endFind();document.activeElement?.blur();go('cylinders');return}
+  if(e.target.id!=='eform')return;const v=k=>$('#e-'+k).value.trim(),d=parseM(v('dom')),h=parseM(v('hst')),id=e.target.dataset.id;
+  if(!d||!h||d.amb||h.amb)return $('#eerr').textContent='Write both dates as MM/YYYY, for example 12/2024.';
+  if(S.assets.some(a=>a.id!==id&&key(a.pn)===key(v('pn'))&&key(a.sn)===key(v('sn'))))return $('#eerr').textContent='This part and serial number is already on the list.';
+  const n={pn:v('pn'),sn:v('sn'),dom:d.m,hst:h.m},a=S.assets.find(x=>x.id===id);if(a)Object.assign(a,n);else S.assets.push({id:uid(),mask:'',...n});log((a?'Edited':'Added')+` cylinder S/N ${n.sn}: DOM ${fm(n.dom)}, HST ${fm(n.hst)}`);$('#dlg').close();draw()});
+
+/* ---------- Start ---------- */
+const start=async()=>{S={log:[],people:[],user:null,...(await load()||fresh())};draw()};
+window.claude?.hot?.snapshot(()=>{put();return{}});
+start();
+}
+</script>
 </body>
 </html>
